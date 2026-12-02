@@ -1,0 +1,8 @@
+# 便携版 Python（python-build-standalone，官方 CPython 的免安装构建）。
+# 电脑上找不到 Python 3.8 以上版本时，由 install_python.sh / python.ps1 下载到用户目录 ~/.designer33/python，
+# 不需要管理员密码，不改系统设置。删除 ~/.designer33 即可完全卸载。
+# 升级：改下面两行后发新版包体。下载前会按 SHA256SUMS 校验文件。
+TAG=20261110
+VERSION=3.12.16
+MIRROR=https://registry.npmmirror.com/-/binary/python-build-standalone
+FALLBACK=https://github.com/astral-sh/python-build-standalone/releases/download

@@ -1,0 +1,2444 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-board-mode="preview">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="33 号设计师助手的对话入口。把本文件作为附件发送即可开始：在同一轮介绍助手、用客户端的本地 HTML 预览打开本附件，并询问用户当前的设计任务。单个文件可浏览完整技能，不需安装环境。" />
+  <title>项目看板</title>
+  <style>
+    :root {
+      --bg-page: #FFFFFF;
+      --bg-sidebar: #FAF9F6;
+      --bg-surface: #F7F6F2;
+      --bg-hover: #F2F0EB;
+      --bg-active: #ECEAE3;
+      --border: #E8E5DE;
+      --border-strong: #D6D2C9;
+      --text-primary: #1F1E1C;
+      --text-secondary: #6A6760;
+      --text-tertiary: #96928A;
+      --accent: #C96442;
+      --accent-soft: #FBF0EC;
+      --green-text: #1F6F50;
+      --green-bg: #EAF6F0;
+      --amber-text: #9A5B13;
+      --amber-bg: #FDF4E6;
+      --gray-text: #6A6760;
+      --gray-bg: #F1EFEA;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 244px;
+      flex-shrink: 0;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      padding: 4px 10px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      padding: 6px 10px 6px;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+      font-size: 14px;
+      user-select: none;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .nav-item.active {
+      background: var(--bg-active);
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .nav-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-icon {
+      width: 16px;
+      height: 16px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .nav-item.active .nav-icon {
+      color: var(--text-primary);
+    }
+
+    .nav-count {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      background: rgba(0, 0, 0, 0.045);
+      padding: 1px 7px;
+      border-radius: 99px;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 14px 10px 2px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-tertiary);
+      line-height: 1.7;
+    }
+
+    /* Main */
+    .main {
+      flex: 1;
+      min-width: 0;
+      padding: 36px 48px 72px;
+      max-width: 960px;
+    }
+
+    .page-header {
+      margin-bottom: 28px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .page-header.with-desc {
+      align-items: flex-start;
+    }
+
+    .page-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .page-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+    }
+
+    .section {
+      margin-bottom: 28px;
+    }
+    [hidden] { display: none !important; }
+    .welcome-copy { max-width: 44em; margin: 8px 0 18px; color: var(--text-secondary); font-size: 14px; line-height: 1.75; }
+    .welcome-examples { margin-top: 24px; }
+    .welcome-examples li { list-style: none; padding: 8px 0; border-top: 1px solid var(--border); font-size: 14px; }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.12s ease, border-color 0.12s ease;
+      white-space: nowrap;
+      font-family: var(--font-sans);
+      height: 31px;
+    }
+
+    .btn:hover {
+      background: var(--bg-hover);
+      border-color: #C4C0B6;
+    }
+
+    .btn-pill {
+      border-radius: 99px;
+      padding: 3px 12px;
+      height: 26px;
+      font-size: 12px;
+      background: var(--bg-surface);
+      border-color: var(--border-strong);
+    }
+
+    .btn-subtle {
+      background: var(--bg-active);
+      border-color: transparent;
+      color: var(--text-primary);
+    }
+
+    .btn-subtle:hover {
+      background: #E4E1D9;
+      border-color: transparent;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      cursor: pointer;
+      margin-left: -6px;
+      transition: background 0.12s ease;
+    }
+
+    .back-btn:hover {
+      background: var(--bg-hover);
+    }
+
+    /* Cards & Lists */
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kv-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+    }
+
+    .kv-label {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-bottom: 4px;
+    }
+
+    .kv-value {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .card {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+    }
+
+    .row-list {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--bg-page);
+    }
+
+    .row-item {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .row-item:last-child { border-bottom: none; }
+
+    a.row-item {
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    a.row-item:hover {
+      background: var(--bg-sidebar);
+    }
+
+    .row-main { min-width: 0; flex: 1; }
+
+    .row-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .row-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      line-height: 1.55;
+    }
+
+    .row-meta {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      font-family: var(--font-mono);
+      margin-top: 4px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .badge-green  { background: var(--green-bg);  color: var(--green-text); }
+    .badge-amber  { background: var(--amber-bg);  color: var(--amber-text); }
+    .badge-gray   { background: var(--gray-bg);   color: var(--gray-text); }
+    .badge-accent { background: var(--accent-soft); color: var(--accent); }
+
+    /* Next Action (calm Claude surface) */
+    .next-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .next-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+
+    .next-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    /* Skills Single-Column List (Figma Frame 3) */
+    .skill-filters { margin: 0 0 12px; }
+    .skill-row[hidden] { display: none; }
+    .filter-count { font-size: 11px; margin-left: 5px; font-variant-numeric: tabular-nums; }
+    .skill-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .skill-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 16px 14px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s ease;
+      border-radius: var(--radius-sm);
+    }
+
+    .skill-row:hover {
+      background: var(--bg-sidebar);
+    }
+
+    .skill-row-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .skill-row-title {
+      padding: 0;
+      border: 0;
+      background: none;
+      text-align: left;
+      font-family: inherit;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .skill-row-title-line {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .limit-trigger {
+      gap: 4px;
+      font-family: inherit;
+      border: 0;
+      cursor: help;
+    }
+
+    /* 浮层气泡统一外观：白底、深色字、细边框、轻阴影。
+       技能限制说明、文件夹按钮提示、data-tip 提示与右下角 Toast 都复用这一段；
+       各处只负责定位与触发方式，换主题时只改这里一处。 */
+    .limit-tip,
+    .skill-folder-btn::after,
+    [data-tip]::after,
+    .toast {
+      box-sizing: border-box;
+      padding: 8px 12px;
+      color: var(--text-primary);
+      background: var(--bg-page);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: 0 4px 16px rgba(31, 30, 28, .12);
+      font: 13px/1.6 var(--font-sans);
+      white-space: normal;
+      z-index: 20;
+    }
+
+    .limit-tip {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: min(320px, 100%);
+      cursor: default;
+    }
+
+    /* 原先的 title 是浏览器原生气泡，样式不受控；统一改成自绘气泡 */
+    [data-tip] { position: relative; }
+    [data-tip]:is(:hover, :focus-within, :focus-visible)::after {
+      content: attr(data-tip);
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: max-content;
+      max-width: 260px;
+      pointer-events: none;
+    }
+    /* 侧栏底部的版本号：气泡朝上，避免超出视口 */
+    #versionLine[data-tip]:is(:hover, :focus-within)::after {
+      top: auto;
+      bottom: 100%;
+      max-width: 210px;
+    }
+
+    .limit-help:not(.dismissed):is(:hover, :focus-within) .limit-tip { display: block; }
+
+    @media (max-width: 520px) {
+      .skill-row { flex-wrap: wrap; gap: 8px; }
+      .skill-row-main { flex-basis: 100%; }
+    }
+
+    .skill-limit-note > div {
+      margin: 0 0 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .skill-limit-note:empty { display: none; }
+
+    .skill-row-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Skill Detail Subpage (Figma Frame 4) */
+    .skill-editor-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      position: relative;
+    }
+
+    .skill-editor-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+
+    .skill-file-location {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      max-width: 100%;
+    }
+    #skillDetailPath { font-family: var(--font-mono); overflow-wrap: anywhere; }
+    .skill-folder-btn {
+      position: relative;
+      display: inline-grid;
+      place-items: center;
+      flex: none;
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      background: transparent;
+      cursor: pointer;
+    }
+    .skill-folder-btn[hidden] { display: none; }
+    .skill-folder-btn:is(:hover, :focus-visible) { color: var(--text-primary); background: var(--bg-hover); }
+    .skill-folder-btn:is(:hover, :focus-visible)::after {
+      content: attr(aria-label);
+      position: absolute;
+      bottom: 100%;
+      left: 0;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .skill-save-status {
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+
+    .skill-save-status.saved { color: var(--green-text); }
+    .skill-save-status.saving { color: var(--amber-text); }
+
+    .skill-textarea {
+      width: 100%;
+      min-height: 460px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.75;
+      resize: vertical;
+      outline: none;
+      white-space: pre-wrap;
+    }
+
+    /* Project Switcher Dropdown */
+    .dropdown {
+      position: absolute;
+      top: 34px;
+      right: 0;
+      min-width: 220px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      padding: 6px;
+      z-index: 40;
+      display: none;
+    }
+
+    .dropdown.open { display: block; }
+
+    .dropdown-item {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .dropdown-item:hover { background: var(--bg-hover); }
+    .dropdown-item.active { background: var(--bg-active); font-weight: 500; }
+
+    /* History Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 19, 17, 0.32);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 80;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 820px;
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.14);
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-body {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: 360px;
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .version-list {
+      border-right: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      padding: 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .version-item {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .version-item:hover { background: var(--bg-hover); }
+    .version-item.active { background: var(--bg-page); border-color: var(--border-strong); }
+
+    .version-preview {
+      padding: 16px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .version-code {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-size: 13px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      color: var(--text-primary);
+      flex: 1;
+    }
+
+    /* Memory */
+    .memory-list {
+      list-style: disc;
+      padding-left: 20px;
+      color: var(--text-primary);
+    }
+
+    .memory-list li { margin-bottom: 8px; }
+    .memory-list li:last-child { margin-bottom: 0; }
+
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 96px 120px 1fr;
+      gap: 12px;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      align-items: baseline;
+    }
+
+    .timeline-row:last-child { border-bottom: none; }
+    .timeline-date { color: var(--text-tertiary); font-family: var(--font-mono); font-size: 12px; }
+    .timeline-target { color: var(--text-secondary); font-family: var(--font-mono); font-size: 12px; }
+
+    /* Setup / Onboarding Guide (shown when status !== 就绪) */
+    .setup-banner {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      margin-bottom: 28px;
+    }
+
+    .setup-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .setup-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .setup-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .setup-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .setup-step {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .setup-step.current {
+      border-color: var(--border-strong);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    .setup-step.done {
+      opacity: 0.72;
+    }
+
+    .setup-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0;
+      margin-top: 1px;
+      background: var(--bg-active);
+      color: var(--text-secondary);
+    }
+
+    .setup-step.current .setup-num {
+      background: var(--text-primary);
+      color: #FFFFFF;
+    }
+
+    .setup-step.done .setup-num {
+      background: var(--green-bg);
+      color: var(--green-text);
+    }
+
+    .setup-body { flex: 1; min-width: 0; }
+
+    .setup-step-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .setup-step-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      line-height: 1.6;
+    }
+
+    .setup-cmd-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      flex-wrap: wrap;
+    }
+
+    .setup-cmd {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .setup-sublist {
+      margin: 8px 0 0 18px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.75;
+    }
+
+    .setup-tip {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+
+    .client-tabs {
+      display: inline-flex;
+      gap: 2px;
+      padding: 2px;
+      margin-top: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .client-tab {
+      border: 0;
+      background: transparent;
+      font: inherit;
+      font-size: 12px;
+      padding: 4px 12px;
+      border-radius: 4px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .client-tab:hover { color: var(--text-primary); }
+
+    .client-tab.active {
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-weight: 500;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    .client-note {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+
+    /* Encourager Mode Switch & Notebook (Memory page) */
+    .pref-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .pref-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pref-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      line-height: 1.5;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #D6D2C9;
+      border-radius: 99px;
+      transition: background 0.18s ease;
+    }
+
+    .switch-slider::before {
+      content: "";
+      position: absolute;
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      top: 3px;
+      background: #FFFFFF;
+      border-radius: 50%;
+      transition: transform 0.18s ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+    }
+
+    .switch input:checked + .switch-slider {
+      background: var(--accent);
+    }
+
+    .switch input:checked + .switch-slider::before {
+      transform: translateX(18px);
+    }
+
+    .mem-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .mem-filters, .skill-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mem-filter-btn, .skill-filter-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .mem-filter-btn:hover, .skill-filter-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .mem-filter-btn.active, .skill-filter-btn[aria-pressed="true"] {
+      background: var(--text-primary);
+      color: #FFFFFF;
+      border-color: var(--text-primary);
+    }
+
+    .mem-card-list {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      overflow: hidden;
+    }
+
+    .mem-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .mem-row:last-child { border-bottom: none; }
+    .mem-row:hover { background: var(--bg-hover); }
+
+    .mem-row-main { min-width: 0; flex: 1; }
+    .mem-row-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+
+    .mem-row-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .mem-row-summary {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .mem-row-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+
+    .mem-detail-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+
+    .mem-back-link {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 14px;
+      cursor: pointer;
+      padding: 4px 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mem-back-link:hover { color: var(--text-primary); }
+
+    .btn-danger-outline {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border-radius: var(--radius-sm);
+      padding: 6px 13px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-danger-outline:hover {
+      border-color: #C95143;
+      color: #B8382C;
+      background: #FBECEB;
+    }
+
+    .mem-detail-title-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: var(--font-sans);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+      outline: none;
+      margin-bottom: 20px;
+      padding: 2px 0;
+    }
+
+    .mem-field {
+      margin-bottom: 20px;
+    }
+
+    .mem-field-label {
+      font-size: 12.5px;
+      color: var(--text-tertiary);
+      margin-bottom: 6px;
+    }
+
+    .mem-field-static {
+      font-size: 14px;
+      color: var(--text-primary);
+    }
+
+    .mem-meta-row {
+      display: flex;
+      gap: 28px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+
+    .mem-select {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      padding: 5px 10px;
+      outline: none;
+    }
+
+    .mem-summary-input {
+      width: 100%;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      line-height: 1.6;
+      padding: 6px 8px;
+      margin-left: -8px;
+      outline: none;
+    }
+
+    .mem-summary-input:hover, .mem-summary-input:focus {
+      background: var(--bg-surface);
+      border-color: var(--border);
+    }
+
+    .mem-body-textarea {
+      width: 100%;
+      min-height: 220px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.75;
+      padding: 14px 16px;
+      resize: vertical;
+      outline: none;
+      white-space: pre-wrap;
+    }
+
+    .mem-body-textarea:focus {
+      border-color: var(--border-strong);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    @media (max-width: 860px) {
+      .app { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border); }
+      .main { padding: 24px 20px 48px; }
+      .kv-grid { grid-template-columns: repeat(2, 1fr); }
+      .modal-body { grid-template-columns: 1fr; }
+      .timeline-row { grid-template-columns: 1fr; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-title" id="brandProject">项目看板</div>
+      </div>
+
+      <div class="nav-label">工作区</div>
+      <ul class="nav-list" id="navList">
+        <li class="nav-item active" data-view="overview">
+          <span class="nav-item-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            项目概览
+          </span>
+        </li>
+        <li class="nav-item" data-view="tasks">
+          <span class="nav-item-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            当前任务与产出
+          </span>
+          <span class="nav-count" id="docCount">0/0</span>
+        </li>
+        <li class="nav-item" data-view="skills">
+          <span class="nav-item-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            包体技能库
+          </span>
+          <span class="nav-count" id="skillCount">0</span>
+        </li>
+        <li class="nav-item" data-view="memory">
+          <span class="nav-item-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            记忆与更新记录
+          </span>
+          <span class="nav-count" id="memoryCount">0</span>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        上次更新：<span id="updatedAt">—</span>
+        <div id="versionLine" data-tip="版本号在根目录 VERSION；更新方法见 更新说明.md"></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- 1. 项目概览 -->
+      <section class="view active" id="view-overview">
+        <div class="page-header">
+          <h1 class="page-title" id="ovTitle">项目概览</h1>
+          <div class="header-actions" id="projectSwitcherWrap" style="display:none;">
+            <button class="btn btn-pill" id="switchProjectBtn">切换项目</button>
+            <div class="dropdown" id="projectDropdown"></div>
+          </div>
+        </div>
+
+        <section id="welcomePanel" class="setup-banner" hidden aria-label="了解设计助手">
+          <h2 class="setup-title">从手头的设计任务开始</h2>
+          <p class="welcome-copy">在对话里说说你想做什么，助手会帮你选技能。也可以先逛技能库，看看每项技能需要什么材料、会怎样做、能交付什么。</p>
+          <button type="button" class="btn" id="browseSkills">浏览包体技能</button>
+          <div class="welcome-examples">
+            <p class="section-title">你可以这样跟助手说</p>
+            <ul><li>帮我梳理这版需求改了什么。</li><li>帮我把这套按钮整理成设计规范。</li><li>交付前，帮我检查页面有没有漏掉异常状态。</li></ul>
+          </div>
+          <details id="snapshotHelp" class="setup-tip" hidden><summary>已有完整项目文件夹？</summary>
+            <p>可以查看包内保存的项目记录。</p><button type="button" class="btn" id="showSnapshot">查看项目快照</button>
+          </details>
+        </section>
+        <div id="setupGuideMount"></div>
+
+        <div class="section" id="secInfo">
+          <div class="section-title">项目信息</div>
+          <div class="kv-grid" id="kvGrid"></div>
+        </div>
+
+        <div class="section" id="secRecentLinks">
+          <div class="section-title">近期处理Figma链接</div>
+          <div class="row-list" id="recentLinksList"></div>
+        </div>
+
+        <div class="section" id="secAssets">
+          <div class="section-title">已关联资产库/组件/规范文件</div>
+          <div class="row-list" id="assetsList"></div>
+        </div>
+      </section>
+
+      <!-- 2. 当前任务与产出 -->
+      <section class="view" id="view-tasks">
+        <div class="page-header">
+          <h1 class="page-title">当前任务与产出</h1>
+        </div>
+
+        <div class="section">
+          <div class="next-box" id="nextBox"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">进行中详情</div>
+          <div class="card" id="taskDetail"></div>
+        </div>
+
+        <div class="section" id="reportsSection" style="display:none;">
+          <div class="section-title">需求与分析报告（project/reports/）</div>
+          <div class="row-list" id="reportsList"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">规范文档（project/design-guide/）</div>
+          <div class="row-list" id="docsList"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">待你确认的缺口</div>
+          <div class="row-list" id="gapsList"></div>
+        </div>
+      </section>
+
+      <!-- 3. 包体技能库（一级列表） -->
+      <section class="view" id="view-skills">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">包体技能库</h1>
+            <p class="page-desc">在对话里说需求，助手会自动选用技能。<span id="skillAccessHint">点开技能可查看详情。</span></p>
+          </div>
+        </div>
+        <div class="skill-filters" id="skillFilters" role="group" aria-label="按任务筛选技能"></div>
+        <div class="skill-list" id="skillList"></div>
+      </section>
+
+      <!-- 4. 包体技能库（二级详情页） -->
+      <section class="view" id="view-skill-detail">
+        <div class="page-header">
+          <div class="page-title-row">
+            <button class="back-btn" id="skillBackBtn" data-tip="返回技能列表" aria-label="返回技能列表">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <h1 class="page-title" id="skillDetailTitle">技能详情</h1>
+          </div>
+          <div class="header-actions">
+            <button class="btn" id="skillHistoryBtn" style="display:none;">历史版本</button>
+            <button class="btn" id="skillCopyBtn">复制调用话术</button>
+          </div>
+        </div>
+
+        <div class="skill-limit-note" id="skillLimitNote"></div>
+        <div class="skill-editor-box">
+          <div class="skill-editor-meta">
+            <span class="skill-file-location">
+              <button type="button" id="skillFolderBtn" class="skill-folder-btn" aria-label="在文件夹中显示" hidden>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>
+              </button>
+              <span id="skillDetailPath"></span>
+            </span>
+            <span class="skill-save-status" id="skillSaveStatus">点击正文可直接编辑 · 自动保存</span>
+          </div>
+          <details id="skillEditHelp" class="setup-tip" hidden><summary>如何编辑这项技能？</summary>
+            在完整包体的对话里说「打开可编辑看板」。助手会启用本地服务，缺少运行组件时再询问是否安装。
+          </details>
+          <textarea class="skill-textarea" id="skillTextarea" spellcheck="false"></textarea>
+        </div>
+      </section>
+
+      <!-- 5. 记忆与更新记录 -->
+      <section class="view" id="view-memory">
+        <div class="page-header with-desc">
+          <div>
+            <h1 class="page-title">记忆与更新记录</h1>
+            <p class="page-desc">助手在本项目中记住的偏好、约定和最近写入的内容。你可以随时直接编辑或调整开关。</p>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="pref-card">
+            <div>
+              <div class="pref-title">
+                <span>设计师鼓励员模式</span>
+                <span class="badge badge-accent" id="encouragerBadge" style="display:none;">已开启</span>
+              </div>
+              <div class="pref-desc">开启后额外装载鼓励员角色指令，助手会用更可爱、温柔、主动鼓励和关心你的语气交流（专业标准不变）。</div>
+            </div>
+            <label class="switch" data-tip="切换设计师鼓励员模式">
+              <input type="checkbox" id="encouragerToggle" />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="mem-toolbar">
+            <div class="section-title" style="margin:0;">记忆库（project/memory/）</div>
+            <button class="btn" id="addMemoryBtn">+ 新增记忆</button>
+          </div>
+          <div class="mem-filters" id="memoryFilters">
+            <button class="mem-filter-btn active" data-mtype="all">全部</button>
+            <button class="mem-filter-btn" data-mtype="preferences">沟通与呈现</button>
+            <button class="mem-filter-btn" data-mtype="feedback">协作反馈</button>
+            <button class="mem-filter-btn" data-mtype="design">设计判断与分工</button>
+            <button class="mem-filter-btn" data-mtype="reference">常用外部入口</button>
+          </div>
+          <div class="mem-card-list" id="memoryCardList" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">已确认的项目约定</div>
+          <div class="card">
+            <div style="font-size:12px;color:var(--text-tertiary);margin-bottom:10px;">来源：project/项目卡.md</div>
+            <ul class="memory-list" id="conventionsList"></ul>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">最近更新</div>
+          <div class="row-list" id="memoryTimeline"></div>
+        </div>
+      </section>
+
+      <!-- 6. 记忆详情（二级页，对标 Claude 记忆页） -->
+      <section class="view" id="view-memory-detail">
+        <div class="mem-detail-top">
+          <button class="mem-back-link" id="memBackBtn">← 记忆</button>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span class="skill-save-status" id="memSaveStatus">自动保存</span>
+            <button class="btn-danger-outline" id="memDeleteBtn">删除</button>
+          </div>
+        </div>
+
+        <input class="mem-detail-title-input" id="memTitleInput" placeholder="输入记忆标题" />
+
+        <div class="mem-meta-row">
+          <div>
+            <div class="mem-field-label">上次更新</div>
+            <div class="mem-field-static" id="memUpdatedVal">—</div>
+          </div>
+          <div>
+            <div class="mem-field-label">分类</div>
+            <select class="mem-select" id="memTypeSelect">
+              <option value="preferences">沟通与呈现</option>
+              <option value="feedback">协作反馈</option>
+              <option value="design">设计判断与分工</option>
+              <option value="reference">常用外部入口</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mem-field">
+          <div class="mem-field-label">摘要</div>
+          <input class="mem-summary-input" id="memSummaryInput" placeholder="一句话概括这条记忆在什么情况下怎么生效" />
+        </div>
+
+        <div class="mem-field">
+          <div class="mem-field-label">详情（规则 / 原因 / 触发场景）</div>
+          <textarea class="mem-body-textarea" id="memBodyTextarea" spellcheck="false" placeholder="- 规则：&#10;- 原因：&#10;- 触发场景："></textarea>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 历史版本弹窗 -->
+  <div class="modal-backdrop" id="historyModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <strong style="font-size:15px;" id="historyModalTitle">历史版本</strong>
+          <span style="font-size:12px;color:var(--text-tertiary);margin-left:8px;">保留当前版本、最初版本及最多 2 个最新历史版本</span>
+        </div>
+        <button class="btn" id="closeHistoryBtn">关闭</button>
+      </div>
+      <div class="modal-body">
+        <div class="version-list" id="versionList"></div>
+        <div class="version-preview">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <span style="font-size:13px;color:var(--text-secondary);" id="versionPreviewMeta"></span>
+            <button class="btn" id="restoreVersionBtn" style="display:none;">恢复此版本</button>
+          </div>
+          <div class="version-code" id="versionPreviewCode"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">已复制</div>
+
+  <!-- 打包时从 .cursor/skills 生成，只包含本版技能和版本信息。 -->
+  <script id="package-preview" type="application/json">{"versions":{"version":"0.9.0","bridgeVersion":"0.3.0-33.2"},"skills":[{"id":"design-research","name":"前期调研与竞品对比","description":"面向设计开工前的前期调研与竞品体验对比：先用 1 轮摸底问答判定用户的品类熟悉度与想先开工的模块，再按素材自动切换冷启动方向调研（拆维对标、承重与装饰剥离、口碑雷区、设计冲突、采图清单）或实机截图横向精拆（分阶段对比、非破坏性编号圈注、评估矩阵与设计启示），按记忆交付右侧屏可批注 HTML 报告或对话精简版。当用户说「前期调研」「竞品分析」「竞品对比」「对标一下」「调研这个品类」「拆解这几款产品」或发来竞品名称、网址、实机截图请求对比时使用。不用于：对照自家新旧策划案找改动红线、针对自家已有画稿做表现力包装创意、搭建组件规范库或直接修改 Figma 画布。","path":".cursor/skills/design-research/SKILL.md","triggerPrompt":"为该项目执行「前期调研与竞品对比」skill","content":"---\nname: design-research\ndescription: 面向设计开工前的前期调研与竞品体验对比：先用 1 轮摸底问答判定用户的品类熟悉度与想先开工的模块，再按素材自动切换冷启动方向调研（拆维对标、承重与装饰剥离、口碑雷区、设计冲突、采图清单）或实机截图横向精拆（分阶段对比、非破坏性编号圈注、评估矩阵与设计启示），按记忆交付右侧屏可批注 HTML 报告或对话精简版。当用户说「前期调研」「竞品分析」「竞品对比」「对标一下」「调研这个品类」「拆解这几款产品」或发来竞品名称、网址、实机截图请求对比时使用。不用于：对照自家新旧策划案找改动红线、针对自家已有画稿做表现力包装创意、搭建组件规范库或直接修改 Figma 画布。\n---\n\n# 前期调研与竞品对比\n\n把开工前的模糊立项方向或零散竞品截图，整理成**按读者熟悉度裁剪深浅、带明确证据边界、能直接指导画稿取舍**的前期调研报告。\n\n**只做前期品类调研与竞品对比分析。** 不修改业务 Figma 画稿，不替代新旧策划对照，也不替团队拍板未定立项红线。\n\n> **【Step 0 硬门禁 · 动手调研前必须先完成 1 轮摸底问答】**\n> 收到前期调研请求后，**先读 `project/memory/MEMORY.md`**，然后用 `AskQuestion` **合并 1 轮问答**确认以下信息（若用户在首条消息里已明确说出某项，则跳过该题，只问缺失项）：\n> 1. **对当前品类 / 对标产品的熟悉度**（4 选 1：完全没接触过 / 听说过大概 / 亲自体验过 / 非常熟有经验）\n> 2. **当前想先开工的焦点模块**（可多选，含自定义：全局立项摸底，或按题材动态给出的 3–5 个具体高频模块如主界面、核心玩法、流程树/时间轴、弹窗/抉择页、结算收集等）\n> 3. **默认交付形态**（**仅当 `project/memory/` 未记录本技能交付偏好时顺带同轮询问**：右侧屏交互式 HTML 报告 / 对话精简文字版；已有记忆则不再问）\n> - **在用户回答前，禁止生成调研长文、禁止读取 `reader-kit.html`、禁止写入 `.html` 文件。**\n> - 若本轮刚确认交付形态，立即在 `project/memory/` 写入或更新 `type: preferences` 记忆并同步 `MEMORY.md`。\n\n## 1. 触发与边界\n\n- **适用场景**：立项初期只有一句话方向和几个对标产品名（冷启动）；拿到竞品截图、Figma 参考板或公开网页需要横向拆解；从冷启动产出的「定向采图清单」补齐截图后升级为像素级横向精拆。\n- **明确不做什么**：\n  - 不对照自家新旧策划案找改动边界（归 `requirement-brief`）。\n  - 不针对自家已有画稿发散细粒度动效与视觉包装方案（归 `creative-packaging`）。\n  - 不顺手改 Figma 画布、不动组件库、不整理图层命名。\n  - **不编造未见过的画面细节**：没有实机截图时，严禁假装看过界面布局或虚构具体按钮样式。\n\n## 2. 前置读取\n\n1. `project/memory/MEMORY.md`：检查是否已记录「前期调研」的默认交付形态及沟通/设计偏好。\n2. `project/项目卡.md`：确认自家项目目标平台（如手机 / PC / 主机），避免给出与平台冲突的交互结论。\n3. **检查接力上下文**：若 `project/reports/` 下已有同主题的 `*-前期调研.html`，先读 `#design-notes` 中的历史批注与勾选状态，用于接力升级或回应批注。\n4. 确认采用 HTML 交付后，再读同目录附件 `report-templates.md`、`../_visual-kit/html-spec.md` 与 `../_visual-kit/reader-kit.html`。\n\n## 3. 摸底问答与深度自适应规则\n\n依据 Step 0 摸底结果动态决定「从哪起笔、删掉什么、把 70% 篇幅压在哪」，详细写作标准见同目录 `report-templates.md` 第 1 节：\n\n| 用户熟悉度 | 报告起笔与深度策略 |\n|---|---|\n| **完全没接触过** | 必加「0. 品类人话速通」：零术语、用日常场景类比讲清这类产品怎么玩、核心爽点与常见专有名词；再进入拆维对标 |\n| **听说过大概** | 跳过品类定义，简短补全各对标品的核心循环与圈内共识，重点展开优劣对照与冲突预警 |\n| **亲自体验过** | 跳过科普与玩法介绍，直奔「承重设计 vs 装饰性设计」剥离、真实玩家差评雷区与自家融合冲突 |\n| **非常熟 / 有经验** | 删去全部宏观背景，直接切入隐蔽反模式、细节交互取舍、多端底线与破局切口 |\n\n- **焦点模块加权**：用户勾选了具体开工模块（如「故事线/时间轴」「选项页」）时，把约 **70% 的深度分析与采图/圈注精力**集中在点名模块，其余全局维度折叠收起或一笔带过。\n\n## 4. 素材盘点与双模式分流（只读）\n\n根据手头素材自动判定执行模式，并严格遵守**证据边界**：\n\n- **模式 A · 冷启动方向调研**（只有定位描述 / 对标名，无实机截图）\n  - 联网检索各对标产品的真实玩法机制、UI 评价与玩家差评雷区（优先 Steam / TapTap / 深度评测等一手反馈，不靠记忆硬编）。\n  - 按自家项目拼图拆维对标；若用户未点名某个核心维度的对标（例如只提了美术和叙事对标、漏了交互玩法对标），主动补 1–2 个贴切参照并注明「助手补充参照」。\n- **模式 B · 实机体验横向精拆**（已提供 2–4 家竞品的实机截图、Figma 参考链接，或可公开访问的网页端地址）\n  - 若提供的是公开网页，可用内置浏览器按用户旅程走查并截图归档到 `project/reports/assets/\u003c短标题>/`；若为客户端/主机/需登录产品，直接使用用户提供的截图或从 Figma 导出清晰局部图。\n  - 按「用户旅程的 3–5 个核心阶段」纵向对齐各竞品，确保每阶段锚定一个具体体验问题。\n- **接力升级（A → B）**：当用户带着模式 A 产出的「定向采图清单」补回实机截图时，复用已有冲突结论与用户批注，直接升级为模式 B 的横向圈注精拆报告。\n- **证据标签铁律**：所有关键判断必须能区分来源——`实机画面`（亲眼看过截图）、`玩家口碑`（检索到的真实评价）、`设计推演`（基于平台/流程的逻辑推演）。未查证的缺口显性列出，绝不装作已验证。\n\n## 5. 分步执行与图文产出\n\n具体 HTML 结构、横向对比板样式与非破坏性编号圈注写法，按同目录 `report-templates.md` 执行。\n\n### 5.1 模式 A（冷启动）标准骨架\n1. **顶部定性卡**：调研对象、读者熟悉度档位、聚焦模块、证据边界说明。\n2. **（仅小白/初接触档位）品类人话速通**：3–5 句人话讲清核心体验与关键概念。\n3. **拆维对标与「承重 vs 装饰」判定表**：每家标明「学什么（承重设计）」「不必盲抄（装饰皮囊）」「玩家高频差评雷区」。\n4. **本项目核心设计冲突预警（3–5 条）**：把多家特质揉进自家项目（并结合目标平台）必然撞出的结构性矛盾与破局方向。\n5. **焦点模块 / 界面骨架清单**：列出必画界面、核心交互风险与多端操作底线（非焦点模块默认折叠）。\n6. **待问策划定调清单（`.dk-checklist`）**：开立项会前最先要锁死的 5–8 个问题，支持勾选与一键复制。\n7. **定向采图清单**：精准列出下一步要截哪几张竞品实机画面（附采集要点），为无缝升级模式 B 铺路。\n\n### 5.2 模式 B（实机横向精拆）标准骨架\n1. **一句话总评条**：单句收束各家核心优劣与定位差异，顶部附「体验优势 / 体验瑕疵 / 中性观察 / 对应截图编号」图例。\n2. **竞品列头卡**：2–4 家各配独立主题色、一句话定位标签（如专业工具型 / 轻巧清晰型）。\n3. **分阶段横向对比行（3–5 行）**：\n   - 左栏：阶段编号、阶段名、锚定用户的核心问题（如「用户能否在首页一眼找到入口？」）、本阶段胜出者与一句话理由。\n   - 各竞品格：实机截图 + **非破坏性 SVG/CSS 编号圈注（①②③ 高亮框，点击图片进灯箱看无遮挡原图）** + 一句话定性徽章 + 3–4 条**绿（优势）/ 红（瑕疵）/ 灰（中性）圆点点评**，点评内编号与截图一一对应。\n4. **底部双收口**：左卡「综合评估矩阵」（分维度圆点评分 + 简评），右卡「设计启示：取各家所长」（3–5 条可执行设计动作，标明参考哪家，支持勾选采纳）。\n\n### 5.3 右侧屏直接打开（HTML 模式必做）\n1. 报告写入 `project/reports/\u003c短标题>-前期调研.html`（若为模式 A→B 升级，可覆盖原文件或在文件名区分 `-竞品精拆.html`），截图统一存 `project/reports/assets/\u003c短标题>/`。\n2. 确认本机 `127.0.0.1:8733` 服务存活（未启动则按 `AGENTS.md`「运行环境与脚本入口」的启动看板命令以后台任务运行）。\n3. 调用 `cursor-ide-browser` 的 `browser_navigate`（`url: http://127.0.0.1:8733/reports/\u003cURL 编码文件名>`, `position: \"side\"`, `newTab: true`）直接在右侧屏打开。\n\n## 6. 交付前自检\n\n- **深度与聚焦自检**：起笔方式与 Step 0 熟悉度严格一致（老手不写扫盲废话，小白不抛裸术语）；用户点名的焦点模块占主体篇幅。\n- **防空话与证据自检**：无“视觉精美、体验流畅”等虚词；模式 B 每条点评都落到具体画面元素与编号；模式 A 无编造实机细节，联网口径与推演口径区分清楚。\n- **HTML 规格自检**（HTML 模式）：完整复用 `reader-kit.html` 4 段骨架、`h2`/`h3` 为 `\u003cmain>` 直接子元素、无残留 `**` 或 `##`、`#design-notes` 的 `doc` 元数据完整、所有截图路径可正常加载、已在右侧屏实开。\n\n## 7. 产出与交接\n\n- **对话内汇报极简（HTML 模式不复述全文）**：\n  1. 确认已在右侧打开报告（附文件路径，提示 `✎` 划线批注、`⤓` 自动存回本地）；\n  2. 只拎出最关键的 **2–3 条设计冲突或阶段核心结论**，以及下一步建议（如按采图清单补图升级精拆，或先带清单问策划）；\n  3. 若本轮首次记录了交付偏好，附一句「已将你的前期调研交付偏好记入记忆库」。\n- **下游交接**：\n  - 补齐实机截图 → 直接在本技能内从模式 A 升级为模式 B；\n  - 拿到策划案后 → 把已勾选确认的设计原则与待问清单交给 `requirement-brief`；\n  - 确定核心表现顶点后 → 把参考启示交给 `creative-packaging`。\n","hasHistory":false,"versionCount":1,"clientLimits":[]},{"id":"product-review","name":"现有产品设计评估","description":"设计师接手已有产品时，从网址或 Figma 稿做只读设计评估，按交互、视觉、动效或重构岗位选择走查路径和证据，指出值得保留的设计、优先改进项与待验证问题。当用户说「我要开始优化这个网站」「刚接手这套稿，先帮我看看」「现有产品哪里值得先改」「看看这页的品牌表现或跨端体验」时使用。不用于：竞品横评、交付前规范验稿、对比两版改动或直接改稿。","path":".cursor/skills/product-review/SKILL.md","triggerPrompt":"为该项目执行「现有产品设计评估」skill","content":"---\nname: product-review\ndescription: 设计师接手已有产品时，从网址或 Figma 稿做只读设计评估，按交互、视觉、动效或重构岗位选择走查路径和证据，指出值得保留的设计、优先改进项与待验证问题。当用户说「我要开始优化这个网站」「刚接手这套稿，先帮我看看」「现有产品哪里值得先改」「看看这页的品牌表现或跨端体验」时使用。不用于：竞品横评、交付前规范验稿、对比两版改动或直接改稿。\n---\n\n# 现有产品设计评估\n\n只给一个网址或 Figma 链接也能开始。交付时要让设计师能决定：第一轮先做哪件事，怎样验收，以及改版时什么不能丢。\n\n## 1. 触发与边界\n\n- 看的是**用户准备优化的产品本身**。同一个网址，「接手优化它」进本技能；「拆解它给自家找参考」进 `design-research`。不能仅凭域名判断。\n- 已知改法、要求直接调尺寸交给 `layout-adapt`；按项目规范查交付稿交给 `design-lint`；已定方向要发散包装方案交给 `creative-packaging`。\n\n## 2. 前置读取与岗位选择（取证前）\n\n1. 读项目卡的岗位、平台，以及本轮点名的对象、目标和约束。项目卡里的产品、目标端和规范仅在确实适用于本次对象时使用。不要拿当前项目的字号规范给另一个网站判错。\n2. **本次明确的视角优先，其次用项目卡岗位。** 交互师说「这次看视觉表现」，就按视觉取证，不改项目卡；点名多岗时共享一份现状与证据，补采各岗位缺的部分。用户指定模块或适配专项时，以它为范围。\n3. 设计师的岗位不等于产品受众。用一句话说明「从什么岗位视角，帮哪类使用者完成哪件事」。用户刚接手、说不清业务目标时可先从入口初看，标记假设；只有不同答案会改变取样或优先级时，问一个关键问题。岗位和任务都不清楚，问「这轮评估要帮你做哪类设计决定？」不要先发问卷。\n4. 选好主视角就读 [岗位走查与取证](role-walkthroughs.md) 对应小节，按它选择页面、状态和操作。不得先对所有人做同一套扫描，最后只更换标题。\n\n## 3. 只读操作与证据范围\n\n| 输入 | 能查什么、怎样定位 | 结论的边界 |\n|---|---|---|\n| 公开网页 | 用当前客户端可用的浏览工具走可逆路径；保存实际 URL、页面状态、操作步骤、视口宽度（CSS px）和必要截图。适配专项在目标宽度及发生变化的位置复核。 | 未进入的登录后流程列为未覆盖。只有网页文本时可评文案与信息组织，不评价视觉排版或交互实况。 |\n| Figma 文件或节点 | 按 `.cursor/skills/_figma-channel/通道对照.md` 选择只读接口；读相关页面和节点、截图、现有变体与原型连线，附节点直达链接。 | 原型是设计意图，画稿不是上线表现。只有桌面稿时写「移动端待验证」；只有静帧时不能断言动效时长、卡顿或响应速度。 |\n| 两者都有 / 只有截图 | 两者都有时标明各自版本、页面与状态再对照；只有截图时标出图号和局部。 | 不一致先列事实，不擅自认定哪版正确。链接不可访问且无其他材料时，请用户给一份可读材料，不凭产品名出诊断。 |\n\n不改网站、画稿、源码或线上数据；可查看菜单、切换展示、演示原型。涉及提交表单、下单或实际下载时，记录可见入口与验证边界，不替用户完成交易或提交。\n\n## 4. 现状盘点与取样\n\n- 先记录初次打开时，首屏最突出什么、它邀请用户做什么；再结合导航与落点描述产品如何组织内容。产品目标如果是推断，要和用户确认的目标分开。\n- 默认「全局速览 + 一条主任务深看」。记下入口、决策点、结果，以及关键中断或恢复路径；受阻就记最后可见状态。视觉或重构视角可沿同一任务选代表画面和组件并排看，动效视角选其中的状态切换。\n- 在适用的端和状态中说明已看、未看、为什么。到达官网的下载入口，不代表评估过客户端。不按页数凑覆盖，也不把一个页面的问题扩大为全站结论。\n\n## 5. 评估、排序与分歧处理\n\n1. **先找值得保留的设计。** 写出具体处理、它服务谁、在什么条件下有效；如果改进会破坏这一点，把它列为验收约束。\n2. 每条发现用稳定编号串起：**位置与证据 → 观察事实 → 对哪一步可能有影响 → 建议 → 怎样验证**。网页复现、稿件可见、用户反馈/数据、设计推断分别标注。已复现按钮被遮挡，只能证明该状态的可操作性问题；没有数据不能声称影响了实际转化率。\n3. 已确认阻断核心任务的优先，**任何岗位都不能过滤掉**。其余依次看是否影响本轮目标、是否有替代路径、证据是否充分。高影响但缺依据进「优先验证」，不进「优先改」。同因多处出现合并一条、列受影响位置；不打产品综合分。\n4. 遇到不解先找能回答它的来源：行为能复现就复核；目标冲突问负责人；频率或流失原因看数据、访谈。只有存在具体设计取舍且同类做法可能改变决定时，才提出定向竞品研究（见第 7 节）。\n\n## 6. 交付前自检\n\n- 主视角是否真正影响了取样和证据？发现是否能打开节点或按步骤复核？建议是否写出可观察的验收条件？\n- 将「用户一定会……」换成证据支持的表述。颜色、风格、动效评价要说明它如何服务产品目标；助手的第一眼印象不冒充用户测试。\n- 检查可改变排序的范围缺口，明确下一次该看什么。未实测的端、交互、合规性和业务指标不下结论。\n\n## 7. 报告与下游交接\n\n按这个顺序交付；对话可简写，图文报告复用 `.cursor/skills/_visual-kit/html-spec.md` 和 `reader-kit.html`，放入 `project/reports/\u003c短标题>-产品评估.html`，按项目惯例打开：\n\n1. **产品现在怎么做**：本轮目标与岗位、主任务、现状、覆盖边界。\n2. **改版时保留什么**：处理方式、有效的原因、截图或节点。\n3. **第一轮先改什么**：有证据时选 1–3 件，给出理由、证据与验收；没有成立的问题就如实说明。其他发现折叠。\n4. **哪些先验证**：缺哪份材料、问谁或怎么测、什么结果会改变决策。\n5. **是否值得看竞品**：有明确取舍才出现这一项。如「入口分流」有两种合理做法，先向用户说明要比哪一步、拟选哪些同类产品以及选择理由、本次不比什么。**用户同意后**才交给 `design-research`：带上发现编号、原截图/节点、岗位、候选做法和判断标准。研究完成后回到原编号，说明保留还是调整建议；竞品采用某做法不等于本产品也应采用。\n","hasHistory":false,"versionCount":1,"clientLimits":[]},{"id":"requirement-brief","name":"需求梳理与变更对照","description":"梳理新旧策划案或交互稿之间的功能变更，按 P0 阻塞红线 / P1 图文重点 / P2 折叠明细整理成开工前预习，支持首次询问后按记忆输出对话文字版或直接在 Cursor 右屏打开的可批注 HTML 报告。当用户说「帮我梳理这个需求」「看看新版策划改了什么」「对比旧稿和新策划」「整理一下改动点」「列出要问策划的问题」或发来新旧策划/交互文档截图与链接时使用。不用于：搭建或补全组件规范库、直接修改 Figma 画布尺寸与字号、批量整理图层命名、或出视觉与动效包装创意方案。","path":".cursor/skills/requirement-brief/SKILL.md","triggerPrompt":"为该项目执行「需求梳理与变更对照」skill","content":"---\nname: requirement-brief\ndescription: 梳理新旧策划案或交互稿之间的功能变更，按 P0 阻塞红线 / P1 图文重点 / P2 折叠明细整理成开工前预习，支持首次询问后按记忆输出对话文字版或直接在 Cursor 右屏打开的可批注 HTML 报告。当用户说「帮我梳理这个需求」「看看新版策划改了什么」「对比旧稿和新策划」「整理一下改动点」「列出要问策划的问题」或发来新旧策划/交互文档截图与链接时使用。不用于：搭建或补全组件规范库、直接修改 Figma 画布尺寸与字号、批量整理图层命名、或出视觉与动效包装创意方案。\n---\n\n# 需求梳理（开工前预习）\n\n把零散的新旧策划案或交互稿整理成**分轻重缓急、图文并茂的开工前预习**：先抓会阻塞开工的红线问题，再配原稿截图讲清 3–5 个核心大改模块，把次要细节与沿用项默认折叠收起，避免设计师面对一大堆文字无从下手。\n\n**只做需求分析与开工前预习。** 不修改业务 Figma 画稿，不替策划拍板未写清的删改，也不在此阶段发散视觉包装方案。\n\n> **【Step 0 硬门禁 · 动手前必须先过这一步】**\n> 先读 `project/memory/MEMORY.md`（及其中与交付偏好相关的 `preferences` 条目）：\n> - **只要里面没有明确写出「需求梳理」的默认交付形态（HTML 预习报告 / 对话文字版）**——即使 `project/reports/` 下已有旧 HTML，或前面轮次刚做过 HTML——也**必须立刻调用 `AskQuestion` 询问用户本次及后续偏好，然后停止本轮等待回答**。\n> - **在用户回答前，禁止读取 `reader-kit.html`、禁止导出截图、禁止生成任何 `.html` 文件。**\n> - 用户回答后，立刻在 `project/memory/` 新建或更新一条 `type: preferences` 记忆（写清规则、原因、触发场景）并同步 `MEMORY.md` 索引，再开始正式分析与产出。\n\n## 1. 触发与边界\n\n- **适用场景**：拿到新版策划案需要对照旧交互稿找改动点；需要快速判断哪些最先改、哪些要先问策划、哪些旧方案已废弃不要做回去。\n- **明确不做什么**：\n  - 不改 Figma 画布、不动组件库、不整理图层命名。\n  - 不把「新版没再写」的旧功能擅自当成已删除，也不擅自照旧稿塞回去——一律归入 P0 红线清单。\n  - 若用户同时追问创意包装方向，先锁清本技能的 P0 红线与 P1 核心改动，再承接后续创意方案环节。\n\n## 2. 前置读取\n\n1. `project/memory/MEMORY.md`：按顶部 Step 0 硬门禁检查是否已记录「需求梳理」的默认交付形态。\n2. `project/项目卡.md`：了解项目平台（PC / 手机 / 主机等）与已知工作文件，便于寻页与识别多端适配、术语口径问题。\n3. **检查历史批注**：若 `project/reports/` 下已有同主题 HTML 报告，先读 `\u003cscript type=\"application/json\" id=\"design-notes\">`，优先回应新批注与勾选变化。\n4. 确认采用 HTML 交付后，再读 `../_visual-kit/html-spec.md` 与 `../_visual-kit/reader-kit.html`。\n\n## 3. 安全与交付形态确认（与 Step 0 硬门禁联动）\n\n- **只读原则**：不修改任何原始策划文档或 Figma 稿件；报告写入 `project/reports/\u003c短标题>-需求梳理.html`，配套截图写入 `project/reports/assets/\u003c短标题>/`。\n- **首次询问选项**（笔记本未写明需求梳理交付形态时，通过 `AskQuestion` 弹出）：\n  - **A. 图文并茂的 HTML 预习报告**（直接在右侧打开，P0/P1/P2 分层 + 原稿配图 + 划线批注存回 + 一键复制发策划清单）\n  - **B. 对话精简文字版**（直接在对话框按 P0/P1/P2 给出要点）\n- **写回记忆**：用户选定后，立刻在 `project/memory/` 新建或更新一条 `type: preferences` 记忆（含规则 / 原因 / 触发场景）并同步 `project/memory/MEMORY.md`，在最终回复里附一句「已将你的交付偏好记入记忆库，后续同类需求默认照此输出」。后续记忆库已有该条目时，跳过询问直接执行。\n\n## 4. 资料盘点与优先级分级（只读）\n\n先完整读完用户提供的全部材料（新旧策划案、交互稿截图、Figma 节点、腾讯文档等）。**若用户仅提供了低清 Figma 画布全景截图且未给节点链接、项目卡已有工作文件时，先按 `project-assets` 的「无链接时按截图在文件内寻页」定位真实页面与画板，读取清晰内容后再归类；未定位前严禁凭模糊截图推演交互规则。**\n\n读完后，**严禁把所有模块平铺成几十行文字墙**，必须先按影响程度分成 3 档：\n\n- **P0 · 阻塞开工红线（上限 3–5 条）**：不定就会整段返工或画错方向的问题——如核心流程整段消失却未标废弃、状态机变少未确认是否砍掉、主界面术语不统一、多端核心操作缺失。\n- **P1 · 核心改动重点（上限 3–5 个模块）**：本次真正需要新画、重构布局、或策划点名重做体验的核心模块。**每个 P1 模块必须标记对应 Figma 节点 ID（新稿，有对照时含旧稿），准备配图。**\n- **P2 · 次要细节、沿用与已废弃**：局部文案/小规则微调、新版未重写先视为沿用的机制、明确淘汰勿做回去的旧方案。这批内容一律收进默认折叠区，不抢首屏注意力。\n\n## 5. 分步执行与图文产出\n\n### 5.1 采图（HTML 模式必做，有图源时不可省略）\n- 凡来源包含 Figma 画板或本地设计图时，**必须为每个 P1 核心模块配图**（最多 3–5 组，保持轻量）：\n  - 新旧结构大改的模块（如地图改列表、旧对照废弃换新对照）：截「旧稿 + 新版」双图并排对比（`.dk-fig-pair`）；\n  - 纯新增或单屏重构的模块：截新版核心画板单图（`.dk-fig-single`）。\n- 采图方式：优先用 Figma MCP `get_screenshot`（或 `use_figma` 对目标节点执行 `exportAsync({ format: 'PNG', constraint: { type: 'SCALE', value: 1 } })` 导出清晰局部图），将 PNG 存到 `project/reports/assets/\u003c短标题>/\u003c序号>-\u003c模块名>.png`，HTML 内用相对路径 `assets/\u003c短标题>/...png` 引用。\n- 若用户仅提供了纯文字文档、没有任何画板或图片，则在报告开头注明「本次为纯文本材料，暂未配图」。\n\n### 5.2 页面组织（按开工预习顺序，从最重要往下排）\n1. **顶部定性卡（`.info`）**：对照来源链接 + 一句话改动性质 + 阅读顺序提示。\n2. **P0 · 阻塞开工（`.dk-checklist`）**：最多 3–5 条红线，每条写清「冲突点 + 不定会返工哪一块」，配「复制未确认项」按钮直接发策划。\n3. **P1 · 核心改动图文卡（`.dk-p1-card`）**：3–5 张图文卡，每张包含：模块名 + 角色标签 + Figma 直达链接 + 一句话结论 + 原稿截图（支持点击放大）+ **不超过 3 条**关键要点。\n4. **P2 · 次要细节、沿用与已废弃（`\u003cdetails class=\"dk-fold-box\">` 默认折叠）**：内含角色筛选条（`.dk-filter`）与完整对照表，查细节时按需展开。\n5. **表现强化顶点索引 + 材料边界**：简短列出策划点名要加强表现的界面位置（留给后续创意方案）与未读到的外部链接/缺失材料。\n\n### 5.3 强制在 Cursor 右侧屏直接打开\n生成 HTML 后，**必须亲自把它在右侧打开**，不能只丢给用户一个路径：\n1. 检查本地看板服务 `127.0.0.1:8733` 是否存活；未启动则按 `AGENTS.md`「运行环境与脚本入口」的启动看板命令以后台任务运行。\n2. 调用 `cursor-ide-browser` 的 `browser_navigate`：\n   - `url`: `http://127.0.0.1:8733/reports/\u003cURL 编码后的文件名>`\n   - `position`: `\"side\"`\n   - `newTab`: `true`\n\n## 6. 交付前自检\n\n- **分层防过载**：P0 不超 5 条、P1 不超 5 张图文卡、每张卡要点不超 3 条、P2 明细表已套 `\u003cdetails class=\"dk-fold-box\">` 默认收起。\n- **配图与路径**：有 Figma/图片源时，P1 卡均已配图且 `project/reports/assets/\u003c短标题>/` 下图片真实存在、可在 `127.0.0.1:8733/reports/...` 正常加载。\n- **HTML 规范**：无残留 `**` 或 `##`，`#design-notes` 的 `doc` 元数据完整，且已通过 `browser_navigate(position=\"side\")` 实开到右侧。\n\n## 7. 产出与交接\n\n- **对话内回复极简（不复述报告全文）**：\n  1. 确认已在右侧打开报告（附 `project/reports/\u003c文件名>` 路径，提醒左上角 `✎` 划线批注、`⤓` 自动存回本地文件）；\n  2. 只点出最卡住开工的 **P0 前 2–3 条红线**与本轮材料缺口；\n  3. 若本轮刚完成首次偏好选择，附一句「已记入用户信息笔记本」。\n- **下游交接**：策划拍板 P0 红线后，把「P1 改动边界 + 表现强化顶点索引」直接交给后续创意方案或改稿技能。\n","hasHistory":false,"versionCount":1,"clientLimits":[]},{"id":"creative-packaging","name":"表现力与交互包装创意","description":"针对已定流程中“功能够用但表现偏平”的界面，输出图文并茂的表现力与交互包装创意方案（视觉隐喻、动效节奏、多端适配与成本取舍），按记忆交付可批注 HTML 报告或带重点截图的对话式方案。当用户说「强化包装表现力」「有什么创意方向」「这个界面太素了怎么包装」「做点特殊设计」「提升仪式感或反馈」时使用。不用于：梳理新旧策划变更与待问红线、直接修改 Figma 画布、搭建组件规范库或批量整理图层命名。","path":".cursor/skills/creative-packaging/SKILL.md","triggerPrompt":"为该项目执行「表现力与交互包装创意」skill","content":"---\nname: creative-packaging\ndescription: 针对已定流程中“功能够用但表现偏平”的界面，输出图文并茂的表现力与交互包装创意方案（视觉隐喻、动效节奏、多端适配与成本取舍），按记忆交付可批注 HTML 报告或带重点截图的对话式方案。当用户说「强化包装表现力」「有什么创意方向」「这个界面太素了怎么包装」「做点特殊设计」「提升仪式感或反馈」时使用。不用于：梳理新旧策划变更与待问红线、直接修改 Figma 画布、搭建组件规范库或批量整理图层命名。\n---\n\n# 表现力与交互包装创意\n\n面向前期概念思考阶段，把策划案里「只满足功能、希望加强包装」的界面顶点，拆成**图文并茂、可对比、能落地到多端**的创意方向，帮助设计师快速对齐概念再动稿。\n\n**只做前期创意方案与交互包装推演。** 不直接修改业务 Figma 画稿，不对尚未拍板去留的红线模块发散包装，也不在此阶段敲定最终像素级规范。\n\n## 1. 触发与边界\n\n- **适用场景**：需求边界已大致清楚，策划或设计师希望为特定核心界面（如推理、合成、结案、获得反馈、仪式动效）提升情绪张力、题材贴合度与交互爽感。\n- **明确不做什么**：\n  - 不顺手改 Figma 画布、不动组件库、不调整图层命名。\n  - **红线未定不包装**：若上游需求梳理存在「去留未定」的模块（如旧流程可能被砍），明确排除在本次包装范围之外，避免做无用功。\n  - 不空泛堆砌形容词（如“更有质感、更高级”），每个方向必须落到**具体视觉隐喻、交互/动效节奏、多端操作方式与落地成本**。\n\n## 2. 前置读取\n\n1. `project/memory/MEMORY.md`：检查是否已记录用户的创意包装交付倾向（**HTML 完整报告** vs **对话式逐步聊**）。\n2. `project/项目卡.md`：确认项目题材上下文与目标平台（如手机 / PC / 主机），避免给出只在 PC 成立的悬停或拖拽方案。\n3. **上游衔接**：若 `project/reports/` 下已有同主题的 `*-需求梳理.html`，先读取其「改动边界」「表现强化顶点索引」以及 `#design-notes` 里的最新批注，直接复用已有节点链接与截图，不重复扫描。\n4. 若本次采用 HTML 交付，读取 `../_visual-kit/html-spec.md` 与 `../_visual-kit/reader-kit.html`。\n\n## 3. 安全与交付形态确认（按记忆自动分流）\n\n- **只读原则**：不修改原始 Figma 画稿；HTML 方案写入 `project/reports/\u003c短标题>-创意包装方案.html`，截图存放在 `project/reports/assets/\u003c短标题>/`。\n- **交付形态分流**：\n  1. 先查 `project/memory/MEMORY.md`：若已明确偏好（HTML 可视化 vs 对话式逐步聊），**直接照此执行，不再重复询问**（除非用户本轮主动指定）。\n  2. 若记忆库**尚未记录**偏好，开工前用 `AskQuestion` 请用户二选一，选定后立即在 `project/memory/` 新建一条 `type: preferences` 记忆（含规则 / 原因 / 触发场景）并同步 `MEMORY.md`：\n     - **A. HTML 完整方案报告**：整体想透后一次输出图文并茂的可批注 HTML，并在 Cursor 右侧屏打开，方便边看边划线讨论。\n     - **B. 对话式逐步聊**：每次聚焦 1–2 个顶点在对话里共创，**每步同样必须贴出对应重点画面截图**，不纯文字干聊。\n\n## 4. 顶点盘点与现状诊断（只读，必看真实画面）\n\n动笔出创意前，必须先拿到每个表现顶点的**真实参考画面**（复用上游截图，或通过 `get_screenshot` 补齐缺失顶点；若无节点链接且项目卡有工作文件，先按 `project-assets` 第 6 节寻页定位）：\n\n1. **锁定范围**：列出本次要包装的顶点清单，同时单列「暂不包装的红线模块及原因」。\n2. **逐图诊断**：对着真实截图写清当前画面「为什么只够用、缺什么」（例如：信息排布像后台表单、关键瞬间缺少过渡张力、在实拍亮背景下层级偏弱）。\n\n## 5. 创意生成与输出结构\n\n每个表现顶点统一包含以下 4 个部分，做到**图文并茂、有取舍、可落地**：\n\n1. **现状参考图 + 痛点诊断**：放真实参考截图（HTML 用 `.dk-fig`，对话式直接嵌图），1–2 句指出当前“只够用”的根因。\n2. **2 个差异化方向**（主推 1 个 + 备选 1 个，避免单一解法）：\n   - **视觉隐喻与题材锚点**：紧扣项目世界观与核心道具（如手札、案卷、器物、光影），不套泛用模板。\n   - **交互与动效节奏**：拆出「进入 → 操作/验证 → 峰值反馈 → 收口」四拍，讲清视线怎么被引导。\n   - **多端兼容**：明确 PC、手机、主机/手柄下各自怎么操作与触发，不留悬停/拖拽死角。\n   - **成本与风险评估**：直说美术资产量、动效/程序复杂度和可降级方案。\n3. **关键帧推演**（HTML 用 `.dk-stepper` 分步器，对话式用 4 拍短句）：让设计师和动效一眼看清动态过程。\n4. **待拍板取舍**（P0/选型清单）：把需要设计或策划一起定调的 2–4 个方向性选择收成可勾选清单，方便直接进入下一轮细化或画稿。\n\n### HTML 交付补充动作\n\n- 按 `../_visual-kit/html-spec.md` 从 `reader-kit.html` 组装单文件报告，写入 `project/reports/\u003c短标题>-创意包装方案.html`。\n- **不预生成生图提示词**：只在每个方案卡（`.dk-card`）底部挂载一个按需触发按钮 `\u003cdiv class=\"dk-card-foot\">\u003cbutton class=\"dk-ask-btn\" data-ask-agent=\"请为「\u003c报告标题>」里的【\u003c顶点名> → \u003c方案名>】生成生图提示词（参考原图：\u003c相对路径>），输出 GPT/即梦中文图生图版与 Midjourney 英文氛围版。\">生成提示词\u003c/button>\u003c/div>`。\n- 完成后确认 `127.0.0.1:8733` 服务已启动，调用 `cursor-ide-browser` 的 `browser_navigate`（`position: \"side\"`, `newTab: true`）在右侧屏直接打开。\n\n### 按需生成生图提示词（用户点击按钮触发时执行）\n\n当用户通过按钮或对话点名某个方案要求生成生图提示词时，读取对应方案与原稿参考图，按固定 5 段式图生图配方输出两套可直接粘贴的版本（**GPT/即梦中文图生图版** + **Midjourney 英文氛围构图版**）：\n\n1. **参考图锚定（保结构）**：写清保留原图画幅（如 16:9）与核心分区，不破坏原有功能布局。\n2. **视觉隐喻具象化（改什么）**：把该方案的隐喻转成具体材质、光影、空间层次与动势瞬间。\n3. **题材与负向约束（定调性）**：锁死项目世界观材质，明确排除现代扁平/赛博霓虹/二次元等跑偏风格。\n4. **中文与干净度控制（防乱码）**：中文版写清需保留的关键中文标题；英文 MJ 版注明 `clean game UI concept, no garbled text` 主打光影构图参考。\n5. **垫图用法提示**：一句说明「把该卡片上方的现状截图作为参考图（图生图）一起喂给生图工具，权重给中等」。\n\n## 6. 交付前自检\n\n- **图文齐全**：每个表现顶点都有真实参考截图支撑，无纯文字干聊或虚构画面。\n- **边界干净**：未把未拍板去留的红线模块塞进包装方案；未混入与项目平台冲突的单一端交互。\n- **HTML 版额外自检**：`h2`/`h3` 为 `\u003cmain>` 直接子元素、正文无残留 `**` 或 `##`、`#design-notes` 元数据完整、截图路径全部有效。\n\n## 7. 产出与交接\n\n- **对话内汇报保持精炼**（选 HTML 时不重复粘贴全文）：\n  1. 报告文件路径与右侧预览提示（`✎` 划线批注、`⤓` 自动写回本文件）；\n  2. 一张速览表列出「各顶点 → 主推方向一句话」，以及 1–2 个最先要定调的取舍；\n  3. 说明哪些红线模块本次刻意未展开。\n- **下游交接**：用户圈定方向后，把选定的视觉隐喻、交互节奏与组件/动效需求交给 Figma 改稿流程（`figma-use` + `figma-generate-design`）或动效/视觉同事落地。\n","hasHistory":false,"versionCount":1,"clientLimits":[]},{"id":"design-spec","name":"搭建设计规范","description":"搭建或补全项目设计规范库。搭建：把散落在 Figma 稿件里的颜色、字号、布局和控件整理成变量、组件与 8 部分控件卡；补全：读已有人工规范逐项查漏补缺。当用户说「搭规范」「整理组件库」「建 Token」「写控件规范」「补全规范」「检查规范完不完整」时使用。不用于：按已有规范调整业务页面尺寸/字号、日常改稿或仅整理图层命名。","path":".cursor/skills/design-spec/SKILL.md","triggerPrompt":"为该项目执行「搭建设计规范」skill","content":"---\nname: design-spec\ndescription: 搭建或补全项目设计规范库。搭建：把散落在 Figma 稿件里的颜色、字号、布局和控件整理成变量、组件与 8 部分控件卡；补全：读已有人工规范逐项查漏补缺。当用户说「搭规范」「整理组件库」「建 Token」「写控件规范」「补全规范」「检查规范完不完整」时使用。不用于：按已有规范调整业务页面尺寸/字号、日常改稿或仅整理图层命名。\n---\n\n# 搭规范\n\n产出：Figma 变量和文字样式、带状态的组件、每个控件一张控件卡（Figma 上和 `project/design-guide/` 里各一份）。控件卡的目标是让开发的 AI 只读这张卡，就能还原控件的完整外观和交互逻辑，不用去猜。\n\n操作 Figma 前先读官方技能 `figma-use`；建变量、组件时同时遵循 `figma-generate-library`。同目录下的附件：\n\n| 文件 | 何时读 |\n|---|---|\n| `inventory.md` | 盘点报告格式 |\n| `controls/_通用.md` | 每张控件卡都读：8 部分问题、来源标记、易混组、判定规则 |\n| `controls/\u003c控件>.md` | 写到这类控件时读专属清单：按钮、输入框、下拉、勾选与单选、开关、文字提示、标签与徽标、弹窗 |\n| `doc-template.md` | 控件卡的格式 |\n| `page-layout.md` | 凡是往「组件库」页上放东西都按它排版、取色取字 |\n\n## 两种模式\n\n先判断用户要哪种，拿不准就问：\n\n| 模式 | 适用 | 走哪些阶段 |\n|---|---|---|\n| 搭建 | 只有散稿、示意稿，规范还没成形 | 1 → 2 → 3 → 4 → 5 |\n| 补全 | 已有一份规范（人工写的或别处来的），想补齐 | 1 → 4 → 5；需要时再做 2、3 |\n\n## 原则\n\n- **不动原稿**。新建内容放在同文件的新页面「组件库」（没有就建）。原规范页、业务画面只读。\n- **每阶段结束停下等用户确认**，确认后再进入下一阶段。用户可以只做某一阶段。\n- **一次只做一类控件**，做完确认后再做下一类。\n- **不编值，标来源**。每条答案都按 `controls/_通用.md` 标 `稿件可见` / `规范原文` / `稿件推断` / `通用默认` / `待确认`。稿件没画的不等于没有，要问。\n- **资产库优先**。颜色、字号、字体、间距先查已关联的资产库，再查本文件已有的变量和样式，都没有才新建或用预设。\n- **控件类型不限于清单**。按 `controls/_通用.md` 的判定规则，稿件里出现的每一类都要盘点；没有专属清单的只用通用 8 部分。\n- **人和 AI 都要读得懂**。命名、说明文字、md 写法遵守包体根目录 `规范与命名.md`。\n- **参考规范只借写法**。其他项目的规范只用来定写法和结构，不照搬它的色值、Token 名、平台尺寸。\n- 每阶段开始前在 `project/design-guide/进度.md` 记下当前模式、阶段和范围；中途断开后从这里接着做。\n\n## 阶段 1：盘点（只读）\n\n1. `create_session` → `get_metadata` 读规范页结构；对每个分区 `get_screenshot` 看清内容。\n2. 用 `use_figma` 只读脚本统计：变量集合和变量、文字样式、颜色样式、组件和组件集、实例数、写死颜色的图层数。\n3. 按 `inventory.md` 输出盘点报告：基础（颜色、字体、图标、圆角、间距、布局）、控件清单（每类出现在哪、看到几种状态、稿件里的原名）、现有库资产、缺口。归类按 `controls/_通用.md`「按样子认，不按名字认」：看画面和结构，不按图层名搜索。\n4. 核对标注和实物：色块实际填充和标注色值、文字实际字号和标注字号不一致时，逐条列出（标注值 | 实际值 | 位置），请用户定。\n5. **补全模式另加**：把已有规范的文字逐个控件归到 8 个部分，输出覆盖表（控件 × 8 部分，每格：有 / 部分 / 无）。同时做一致性核对：\n   - 说明文字和所在控件对不上（如头像画板里写的是多行文本的说明）\n   - 「后续再提供」「待补充」这类占位\n   - 状态名和组件变体名对不上\n   - 同一概念多种叫法\n6. 报告写入 `project/design-guide/盘点.md`，对话里给摘要，问用户：分类对不对、本次做哪几类。\n\n## 阶段 2：基础 Token 和布局\n\n0. 先用 `get_libraries` + `search_design_system`（带 `includeLibraryKeys`）查已关联库里的颜色变量、文字样式、数值变量。库里已有对应值的直接复用，只为库里没有的值提议新建，表格里注明「复用库」或「新建」。\n1. 颜色：从色块和标注读出 hex 及用途，提出两层变量：\n   - 基础色集合 `Primitives`：`颜色/白/100`、`颜色/灰/950` 这类，只放值。\n   - 语义集合 `Semantic`：`颜色/背景/页面`、`颜色/文字/次要`、`颜色/描边/分割线` 这类，引用基础色。\n   - 透明度阶梯（如白 100/80/60/40/20%）按基础色单独建。\n2. 文字样式：按「用途/层级」命名（如 `标题/一级`、`正文/默认`），字号、行高只用稿件给出的；不同平台字体不同时分别写明。\n3. 布局：量出画布尺寸、屏幕断点、栅格（列数、间隔、边距）、侧栏宽度、固定区域、安全边距、控件高度档位、常用间距和圆角，提出 `间距/…`、`圆角/…` 数值变量。只量出现两次以上的值，零散值列给用户判断。\n4. **每一档都写使用场景**：每级字号、每档圆角、每档间距、每档控件高度都要写「用在哪」（如「圆角/大 12：卡片、弹窗」）。稿件看不出来的标 `待确认`。\n5. 面板层级（一级面板、叠加的二级面板）和图标绘制原则（栅格、线宽、圆角）有的话也一并整理。\n6. 已有的零散变量和颜色样式：列出来，问用户保留、合并还是忽略，不擅自删除。\n7. 以表格给用户确认（名称 | 值 | 使用场景 | 来源 | 复用库或新建）。确认后再创建，设置变量 scope；项目有开发对接时，按 `规范与命名.md` 填 code syntax。\n8. 写 `project/design-guide/foundations.md` 和 `layout.md`。\n\n## 阶段 3：组件（一次一类）\n\n1. 读 `controls/_通用.md` 和这类控件的专属清单（没有就只用通用）。\n2. 在稿件里找出这类控件的所有出现，截图并排给用户看，提出：组件名（`控件/类型/变体`，如 `控件/按钮/主要`）、属性（类型、状态、尺寸等）、状态列表。名字和属性值用 `规范与命名.md` 的标准词；词表里没有的新词一并提议代号。状态不全时按清单提议补哪些。\n3. 用户确认后在「组件库」页建组件集：auto layout，填充、描边、文字全部绑定阶段 2 的变量和文字样式；绑不上的值记为 Gap。组件 description 按 `规范与命名.md` 填代号、用途、何时不用。\n4. 不替换业务画面里的旧图层。需要替换时单独列清单，问用户。\n5. 建完截图给用户看，确认后再进入阶段 4。\n\n## 阶段 4：控件卡\n\n1. 对每个控件，按 `controls/_通用.md` 的 8 个部分和专属清单的问题逐条作答，每条标来源：\n   - 先从稿件和已有规范里找答案（`稿件可见`、`规范原文`、`稿件推断`）。\n   - 找不到的，专属清单有通用默认就填上并标 `通用默认`；没有就标 `待确认`。\n   - 专属清单的「项目差异点」逐条去稿件里核对，不要直接套默认。\n2. 把 `稿件推断`、`通用默认`、`待确认` 的条目集中列给用户，按部分分组、一次一组确认，例如：\n\n   > **下拉选择 · 第 5 部分交互**，有 4 条需要你看：\n   >\n   > | 问题 | 我的答案 | 来源 |\n   > |---|---|---|\n   > | 怎么关闭 | 选中后、点外部、按 Esc 都关闭 | 通用默认 |\n   > | 打开时高亮在哪 | 已选条目 | 通用默认 |\n   > | 最多露出几条 | 7.5 条后滚动 | 稿件推断 |\n   > | 移出多久收起 | ？ | 待确认 |\n   >\n   > 对的回「对」，要改的直接说。\n\n   用户确认后，`通用默认` 和 `稿件推断` 改为 `用户确认`。\n3. 按 `doc-template.md` 写成控件卡，按 `page-layout.md` 排到「组件库」页；卡片顶部显示完成度（已答 / 通用默认 / 待确认）。页首放所有控件的完成度汇总。\n4. 同步写入 `project/design-guide/components.md`。\n5. 补全模式：卡片里保留原规范已有的内容（标 `规范原文`），只补缺的部分；原规范的错误按阶段 1 的一致性核对结果，经用户确认后再改。\n\n## 阶段 5：检查\n\n逐项检查本次的组件和控件卡，输出问题清单（问题 | 位置 | 建议）：\n\n- 写死的颜色、字号（没绑变量或样式）\n- 状态缺失（有选中没禁用等）\n- 控件卡 8 个部分有没有空着的；`待确认` 还剩几条\n- 第 1 部分没写易混控件的区分\n- 尺寸、圆角、间距只有数值没有使用场景\n- 说明文字和控件对不上、占位没补\n- 命名不符合 `规范与命名.md`：没用标准词、`Group 123` 这类默认名、泛名、父子同名\n- 组件 description 没填代号和用途\n- 组件里混入了脱离的实例\n\n先具体地夸做得好的地方，再给问题和可执行的修改建议。\n\n## 结束\n\n更新 `进度.md`，告诉用户本次做完了什么、各控件完成度、还剩哪些类别、哪些 `待确认` 和 Gap 需要他决定。\n","hasHistory":false,"versionCount":1,"clientLimits":[]},{"id":"layout-adapt","name":"页面适配与调字号","description":"按项目已有适配规范调整 Figma 页面的画板尺寸、字号档位、控件高度与安全区布局，并完成几何还原、排版自愈与硬门禁自检。当用户说「适配」「调尺寸」「调字号」「改画板大小」「按 PC/移动端规范调整」「resize」「字号不规范」「收进安全区」时使用。不用于：新建或修改设计规范原文、批量重命名图层或重画全新视觉方案。","path":".cursor/skills/layout-adapt/SKILL.md","triggerPrompt":"为该项目执行「页面适配与调字号」skill","content":"---\nname: layout-adapt\ndescription: 按项目已有适配规范调整 Figma 页面的画板尺寸、字号档位、控件高度与安全区布局，并完成几何还原、排版自愈与硬门禁自检。当用户说「适配」「调尺寸」「调字号」「改画板大小」「按 PC/移动端规范调整」「resize」「字号不规范」「收进安全区」时使用。不用于：新建或修改设计规范原文、批量重命名图层或重画全新视觉方案。\n---\n\n# 页面适配与调字号\n\n按项目已有的适配规范，把指定 Figma 页面准确调整到目标端的画板尺寸、字号档位、控件高度与安全区，并保证非文字图形与附着装饰的几何还原，不把未过门禁的半成品交给用户。\n\n**只按既有规范做尺寸与排版适配。** 不擅自修改 `project/design-guide/` 里的规范原文，不顺手批量重命名旧图层，也不做视觉风格改版。\n\n## 1. 触发与边界\n\n- **适用场景**：\n  - 将画板从一种分辨率/端（如 PC 基准、标准屏、长屏/刘海屏）适配到其他目标端尺寸。\n  - 整理页面里不规范的字号（档外字号、缩放产生的小数字号）与控件高度。\n  - 按目标设备的安全区规则复核并调整贴边 HUD、标题栏、操作区位置。\n- **明确不做什么**：\n  - **不改规范定义**：发现项目规范缺口（如缺少某端安全区、字号档、长屏裁切锚点口径），记入「待确认项」并提示交给 `design-spec`，不在本技能里擅自补规范。\n  - **不顺手改旧图层名**：新建画板与辅助层遵守 `规范与命名.md`，旧图层命名问题只列清单提醒，批量整理交给 `naming-check`。\n  - **不重画业务界面**：只做尺寸换算、档位吸附、安全区与排版修复；涉及信息架构变更、流式重排或视觉重设计时停下来与用户确认。\n\n## 2. 前置读取\n\n动手前按顺序读取，严禁靠记忆猜数值：\n\n1. `project/项目卡.md`：确认当前工作文件、目标平台与已关联资产库。\n2. `project/design-guide/layout.md`（以及同目录下已有的基础规范文件，如 `foundations.md`）：读取目标画布尺寸、缩放/换算公式、离散字号档、控件高度档、安全区边距、背景铺满与裁切规则。\n   - 若项目还没有 `layout.md` 或缺少当前目标端口径，先核对用户指定的参考画板；仍不明确时列清缺失项请用户拍板再动手。\n3. `规范与命名.md`：核对新建画板与节点命名规则。\n4. 官方技能 `figma-use`（必读，关注 `resizeWithoutConstraints` 与 `GROUP` 无约束特性）与 `figma-generate-design`（改画布前必读）。\n5. 同目录脚本模板：[scripts.md](scripts.md)（包含改前几何快照、无约束缩放、特殊矢量修复与改后三重硬门禁）。\n\n## 3. 安全与不动原则\n\n动手前先判定任务属于哪条分支，避免同端清洗背上跨端裁切包袱：\n\n| 分支 | 适用情况 | 画板处理 | 需跑的门禁 |\n|---|---|---|---|\n| **分支 A · 同端规范清洗** | 不换分辨率，仅把无规范/旧规范稿的字号、控件高度、固定文本框与安全区收进当前规范 | 默认原位修改点名画板，不另建副本 | 字号与画布 + 真实安全区（`FOREGROUND_SPECS = []`、`SIBLING_FRAME_ID = null`） |\n| **分支 B · 跨端多尺寸适配** | 从同一源稿派生其他分辨率/屏占比（如 PC → 手机短屏/长屏） | 默认**源画板保持不动，在旁新建目标画板**并清晰命名，除非用户明确要求覆盖 | 全部三重硬门禁 + 兄弟屏一致性 + 并排视觉复核 |\n\n- **严格范围边界**（遵循 `AGENTS.md`）：\n  - 只改用户点名的画板或图层；跨页或批量修改前先列清单确认。\n  - 周边未点名画板若会被放大后的画板压住，**只做整体平移避让**，绝不修改其内部任何属性，并在汇报中写明平移量。\n- **组件实例边界**：\n  - 修改实例内文字字号时仅做实例覆写；若因贴边排版必须改写实例内部不可覆写的坐标，**仅在副本画板上脱离实例**，绝不擅自改动跨页复用的主组件。\n- **严禁静默跳过**：凡是判断不按常规档位或常规规则处理的例外元素，必须在汇报里列出「跳过清单与原因」。\n\n## 4. 改前盘点与几何快照（只读）\n\n**先记几何，再动结构。** 写画布前**必须直接运行** [scripts.md](scripts.md) 第 1 节的只读盘点脚本（不用临时简化脚本替代），采集文字清单、零宽高矢量、周边坐标，以及**所有可见顶层节点与 `GROUP` 子节点的改前几何快照**（含 `centeredCandidates` 与 `riskGroups`），再把元素归为 6 类：\n\n| 类别 | 识别特征 | 处理方式 |\n|---|---|---|\n| **1. 背景与场景图** | 全屏底图、场景/视频占位、全屏暗底 | 走规范的画布铺满/裁切与出血规则，**不套 UI 缩放系数** |\n| **2. 附着装饰与编组** | 叠在主体上的光晕、遮罩（Mask）、投影、描边组、含 `SCALE` 或混合约束的 `GROUP` | 标记其附着的主体，**必须与主体共用同一组缩放与位移**，严禁拆分或双重缩放 |\n| **3. 前景内容片区** | 叠在背景上的非满屏居中片区（文案块、暗底面板、玩法棋盘、转盘、弹窗卡片） | 等比缩放时随场景走；**遇非等比裁切时，必须结合原稿截图与盘点数据主动判定并显式声明 `anchorMode`**（`'frame'` / `'safe'` / `'scene'`） |\n| **4. 常规受控 UI** | 标题、说明、标签、按钮、数值、贴边 HUD、控件容器 | 按换算公式计算并**强制吸附到规范离散档位**；贴边 HUD 走安全区判定 |\n| **5. 组件实例** | `type === 'INSTANCE'` 及内部节点 | 标记主组件归属与覆写状态，不破坏主组件结构 |\n| **6. 例外文字与特殊对象** | 光晕/投影叠字、特大展示字；外部标注、零宽/零高矢量、周边相邻画板 | 例外文字按视觉角色处理并记入例外清单；零宽高矢量用顶点缩放；外部标注与相邻画板算好跟随/避让量 |\n\n### 前景片区主动判定（分支 B 遇非等比裁切必填 `anchorMode` + `vAlign` / `follow`）\n\n当盘点脚本返回 `needsAnchorDeclaration: true`（存在居中前景候选）且目标端涉及非等比裁切时，结合**原稿截图 + 节点特征**完成两步判定，不按“含不含文字”一刀切：\n\n1. **判定坐标系（`anchorMode`）**：\n   - **物理附着感**：是否嵌在 3D 场景/地面/墙面透视里的实物（如嵌在场景中的棋盘、牌匾）？是 → 倾向 `scene`；若为浮在画面上的平面信息层（诗句/文案+半透暗底、悬浮转盘、弹窗面板）→ 倾向 `frame` 或 `safe`。\n   - **裁切安全度**：按长屏场景倍率铺满并裁切后，主体或其附着装饰是否会被裁边或过度压底？只要会受损，直接排除 `scene`，改选 `frame` / `safe`。\n   - **同页参照迁移**：参考同页已有长/短屏参照稿时，只迁移**同类视觉角色**（不把嵌场景实物的 `scene` 做法照搬到悬浮信息层）。\n2. **判定纵向意图或附着关系（`anchorMode` 为 `frame` / `safe` 时必填）**：\n   - **`vAlign: 'center'`**：原稿意图为画面正中（盘点 `vHint === 'near-center'`，即 `normCy` 在 `0.44–0.56`，或主体为居中弹窗/诗句块），直接归零到目标中心，**清除原稿残留偏移**；\n   - **`vAlign: 'ratio'`**：原稿刻意偏上/偏下（如顶部横幅、底部按钮栏、避让立绘的偏下卡片），按目标画布或安全区高度比例定位；\n   - **`follow: '\u003c主体 indexPath>'`**：附着在前景主体上的半透暗底、模糊层、光晕或遮罩，随主体同位移，不单独对齐画板中心。\n\n判定后按置信度分级处理：信号指向一致时，显式声明 `anchorMode` 与 `vAlign` / `follow` 后继续执行；信号冲突或处于灰色地带时，停下来给出一句话判断依据，请用户拍板。\n\n盘点中若发现以下三类阻塞，先停下问用户再动手：\n- 规范里缺少当前目标端的尺寸、字号档或安全区定义，且没有明确参考稿；\n- 页面存在成批无法判断归属档位的特殊展示字；\n- 存在居中前景片区且 3 个锚定判定信号冲突或难以定夺。\n\n## 5. 分步执行与确认点\n\n单次改画布尽量合并为安全可重试的批次，遵守以下原子规则：\n\n### 5.1 无约束画板缩放与单一变换源（严禁双重缩放）\n\n1. **改画板尺寸一律用 `resizeWithoutConstraints(w, h)`**：严禁先调用普通 `frame.resize()` 再对子层做脚本缩放。`GROUP` 没有 `constraints` 属性，普通 `resize()` 会按组内子层的 `SCALE` 约束隐式缩放/压扁，随后脚本再缩放会导致二次缩放、非等比压扁与组内撕裂。\n2. **单一变换源**：每个元素只由「显式脚本公式」或「显式标记的响应式约束」之一驱动，绝不混合叠加。附着装饰与 `GROUP` 必须复用其附着主体的同一套变换参数；若含旋转节点，以 `absoluteBoundingBox` 中心校准位置，不裸套旋转前的局部 `x/y`。\n3. **前景片区按声明的 `anchorMode` 与 `vAlign` / `follow` 定位**（分支 B）：\n   - `scene`：与背景共用同一组缩放倍率与裁切偏移；\n   - `frame` / `safe`：背景照常裁切，前景片区**不吃长屏背景的裁切倍率与偏移**；同高多宽适配（如短屏 vs 长屏）共用高度基准倍率，并按纵向意图定位：\n     - `vAlign: 'center'`：主体 `absoluteBoundingBox` 中心落 `(refCx, refCy)`（`frame` 用画板中心，`safe` 用安全区中心），**不把原稿相对背景中心的残留偏移乘进目标坐标**；\n     - `vAlign: 'ratio'`：水平落 `refCx`，纵向按 `normCy` 映射到目标画布或安全区高度，**禁止用「偏移 × 内容舒适倍率」外推**；\n     - `follow`：附着暗底/光晕直接复用宿主主体的最终位移，相对主体的向量按主体缩放倍率等比缩放；\n   - 若用 `rescale` 做首步定位，**只能视作草稿**，必须立即完成 UI 归档。\n4. **零宽/零高矢量与周边避让**：零宽/零高矢量用 `scripts.md` 的顶点缩放函数同步缩放顶点与 `strokeWeight`；画板变大时统一平移被压住的周边画板及配对标注。\n\n### 5.2 字号与控件高度归档 + 原子排版自愈\n\n改字号前必须先加载涉及节点实际使用的全部字体（通过 `getStyledTextSegments(['fontName'])` 逐一 `loadFontAsync`）。每次调整 `fontSize` 同步完成：\n\n1. **离散档位吸附**：常规 UI 文字全部落进项目规范的整数离散档位，彻底清除档外字号与小数字号。\n2. **固定文本框回正**：改字号前记录视觉锚点；若 `textAutoResize === 'NONE'` 且为左/顶对齐，缩字号后会偏左上，必须同步回正对齐或收紧文本框并重新定位。\n3. **容器与贴边 Auto Layout 检查**：检查父容器是否换行异常、被 `clipsContent` 裁切或偏离控件高度档；贴边 Auto Layout 容器调字号或脱离实例后，核对是否因 `FIXED` 宽度导致内部文字实际画出父框并越过安全区，必要时改为 `AUTO`（`HUG`）再重新贴边对齐。\n\n### 5.3 安全区主动判定（以真实视觉边界为准）\n\n安全区边界一律按可见节点的 **`absoluteBoundingBox`**（而非父容器 `width/height`）计算，对贴边 HUD 逐项判定：\n\n- **直接修正**：移入安全边距后同时满足「不遮挡核心内容、不与邻近元素碰撞、不破坏原贴边锚定与可达性」时，直接修正并写入变更表。\n- **暂缓并沟通**：若移入会导致任一体验受损，保持原位不动，把冲突与可选方案列入「待确认项」交用户拍板。\n\n## 6. 改后三重硬门禁与并排视觉复核\n\n**接口调用成功不算完成，几何、字号与视觉三关全过才算完成。** 交付前**必须原样运行** [scripts.md](scripts.md) 第 3 节的门禁脚本（将第 4 节声明的 `FOREGROUND_SPECS` 与同端基准画板 `SIBLING_FRAME_ID` 填入配置），任意红灯先自愈再出图：\n\n1. **字号与画布门禁**：常规受控 UI 文字的档外字号数 = 0、小数字号数 = 0；画板尺寸精确等于目标分辨率；周边画板与外部标注无遮挡错位。\n2. **几何还原门禁（对比改前快照）**：\n   - **形变门禁**：可见节点（含 `GROUP` 内子层）宽高比变化超阈值（排除允许拉伸的背景/分割线）即报红；\n   - **倍率离群门禁**：同角色组内元素缩放倍率偏离组中位数超阈值即报红（拦截双重缩放）；\n   - **相对锚点漂移门禁**：`scene` 元素与附着装饰相对主场景锚点的归一化位移超阈值即报红（拦截光晕脱节）；已声明 `frame` / `safe` 的前景片区移交下方锚定门禁校验，不与本项冲突；\n   - **编组完整性门禁**：同一 `GROUP` 内子层倍率或位移极差过大即报红（拦截组内撕裂）。\n3. **真实边界与锚定/跨屏一致性门禁（正式计入 `pass`）**：\n   - 用 `absoluteBoundingBox` 校验全部贴边 HUD 安全区状态（已收进或待确认无遗漏）；\n   - 对每个声明了 `anchorMode` 的前景片区按模式分流校验：\n     - **`frame` / `safe`**：主体必查水平中心；纵向按 `vAlign` 分流校验（`center` 必查垂直正中、`ratio` 校验画布/安全区比例位置）；`follow` 层校验相对主体的中心向量不脱节。若同次包含同高基准屏（`SIBLING_FRAME_ID`，如短屏 vs 长屏），在各自达标的基础上再联合校验同一 `indexPath` 的**视觉尺寸一致**与**纵向重心一致**（不以“两张一起偏低”代替正中）；\n     - **`scene`**：校验与背景底图倍率一致，且目标画板内无越界裁切。\n4. **原稿 vs 目标稿并排视觉复核**：\n   - 必须把**原稿截图与目标稿截图放在同一次复核里并排对照**，严禁只看目标稿判通过；\n   - 附着装饰、光效、角标等细节在全图看不清时，对对应局部放大对照；\n   - 逐条核对 3 问：① 原稿叠在主体上的高光、遮罩、选中态是否仍严丝合缝贴在同一部位？② 异形屏裁切后，前景核心片区的视觉重心是否符合确认口径（`vAlign: 'center'` 时上下留白是否对称，两张一起偏低也判不通过）？③ 贴边控件的可见像素有没有越界或遮挡主体？发现瑕疵立即定向修复，再截一次确认。\n\n## 7. 产出与交接\n\n### 标准汇报结构\n\n1. **画板链接与尺寸变化表**：列出每个画板的 Figma 节点链接、源/目标尺寸（注明保留原稿还是原位修改）。\n2. **字号与元素变更对照表**：`原值 | 规范值 | 作用范围`（含安全区直接修正、前景片区锚点口径与周边画板平移）。\n3. **例外跳过清单**：列出未按常规档位/规则处理的元素、当前数值与跳过原因。\n4. **自检结论**：明确报告字号门禁、几何还原门禁（形变/倍率/锚点/编组）、真实安全区门禁与并排视觉复核结果。\n5. **待用户判断项**：列出因影响体验暂缓的安全区项，或需拍板的展示字与规范缺口。\n\n若用户在过程中补充了项目级适配口径，按 `AGENTS.md` 询问是否写进 `project/design-guide/layout.md`，并同步刷新右侧看板。\n\n### 多技能串联交接\n\n遵守 `skill-authoring` 的「多技能协作协议」：本技能位于流水线 `改画布尺寸与结构` 环节。结束时将**目标画板节点 ID、已完成改动摘要、已确认的例外清单**直接交接给下游技能（如 `naming-check`），下游复用盘点结果，不重复扫描。\n","hasHistory":false,"versionCount":1,"clientLimits":[]},{"id":"state-coverage","name":"异常态与极限数据压测","description":"面向交互与视觉画板的异常态缺口审计与极限数据压测：自动合并「通用 UI Stack 五态 + 游戏高频边界态 + 本项目组件库变体专有状态（如大招就绪）」排查缺失状态，支持克隆母板生成可交付的空态/报错态/业务态骨架画板，以及用基线差分法执行极限长文、超大数值、爆量列表压测（数据压测临时副本跑完即清理，不弄脏画布）。当用户说「补异常态」「缺什么状态」「极限文案压测」「测试超长昵称和大数值」「补空态和报错态」「状态机覆盖检查」时使用。不用于：多语言出海翻译、搭建组件规范库、交付前 Token 卫生体检或修改主流程视觉方案。","path":".cursor/skills/state-coverage/SKILL.md","triggerPrompt":"为该项目执行「异常态与极限数据压测」skill","content":"---\nname: state-coverage\ndescription: 面向交互与视觉画板的异常态缺口审计与极限数据压测：自动合并「通用 UI Stack 五态 + 游戏高频边界态 + 本项目组件库变体专有状态（如大招就绪）」排查缺失状态，支持克隆母板生成可交付的空态/报错态/业务态骨架画板，以及用基线差分法执行极限长文、超大数值、爆量列表压测（数据压测临时副本跑完即清理，不弄脏画布）。当用户说「补异常态」「缺什么状态」「极限文案压测」「测试超长昵称和大数值」「补空态和报错态」「状态机覆盖检查」时使用。不用于：多语言出海翻译、搭建组件规范库、交付前 Token 卫生体检或修改主流程视觉方案。\n---\n\n# 异常态与极限数据压测补全\n\n把交互稿最容易在联调期爆雷的「漏画状态」和「极端数据爆框」提前消灭在画稿期：先基于项目真实组件库与通用状态框架盘出缺口，再按需一键生成交付状态骨架或执行无损极限数据压测。\n\n**只做状态覆盖审计、压测差分体检与新状态副本生成。** 绝不修改原始主画板，不擅自替策划编造正式提示文案（未定文案一律标 `[文案待确认]`）。\n\n## 1. 触发与边界\n\n- **适用场景**：主流程理想态画完后，排查遗漏的空态/加载态/报错态/业务特殊态；交稿前测试超长昵称、超大数值、0 值、爆量列表会不会把布局撑爆。\n- **明确不做什么**：\n  - 不修改原始主画板本体（所有压测与生成均在副本上进行）。\n  - 不替代多语言翻译与伪本地化（归 `figma-translate`）。\n  - 不替代交付前色值/字号/亚像素卫生体检（归 `design-lint`）。\n  - 不在画板旁写长篇交互红线（归 `canvas-annotate`）。\n\n## 2. 前置读取\n\n1. `project/项目卡.md`：确认工作文件、目标平台与已关联组件库。\n2. **项目专有状态发现（必做）**：读取 `project/design-guide/components.md` 与当前文件/关联库的 `COMPONENT_SET` 变体定义（通过 `search_design_system` 或只读 `$fig.query`），提取本项目组件里定义过的**专有状态枚举**（如 `大招就绪 / UltReady`、`危急`、`冷却中`、`未解锁`、`选中/焦点`），确保不漏掉项目特有状态机。\n3. 操作 Figma 前先读官方技能 `figma-use`，并读取同目录附件 `stress-recipes.md`（三源状态矩阵、动态字段压测预设库、`$fig` 基线差分检测与自动清理脚本）。\n\n## 3. 安全与副本留存规则\n\n- **绝对保护原画板**：严禁在原主画板上直接替换测试文本或删减条目。\n- **两类副本区分留存**：\n  - **临时数据压测副本**（极限长文 / 超大数值 / 列表爆量）：跑完基线差分体检并输出精确爆框报告后**默认自动删除临时副本**，保持画布整洁（仅当用户明确说「把压测副本留下来看」时保留）；\n  - **可交付状态画板**（空态 / 加载态 / 报错态 / 项目专有业务态）：按 `界面/\u003c模块>/\u003c状态>` 规范命名**保留在原画板旁**供设计师完善交付。\n- **动态区保护**：压测时自动跳过固定导航栏、固定按钮标签等静态标题，只对动态数据槽（昵称、描述、数值、价格、列表容器）灌数。\n\n## 4. 状态盘点与三源缺口审计（只读）\n\n1. **同页已有状态归并**：扫描目标画板所在页，识别已经画过的状态帧（如已存在空态或弹窗态，不再重复推荐）。\n2. **动态数据槽识别**：扫描主画板内所有动态文本、数值、图片槽、重复列表与主操作按钮，区分「静态固定文案」与「动态业务数据」。\n3. **三源状态缺口表（呈现给用户勾选）**：合并三类来源输出 `已有 / 建议补画 / 本页不适用` 审计表：\n   - **源 1 · 通用 UI Stack**：空态（细分：首次新用户空 / 主动清空 / 筛选无结果）、加载态（骨架屏）、部分加载态、错误态（强调保留用户输入 + 给出人话下一步）；\n   - **源 2 · 游戏高频边界态**：资源/货币不足、冷却中（CD）、未解锁/权限受限、满级/上限态；\n   - **源 3 · 本项目组件库专有态**：从步骤 2 扫出的 `COMPONENT_SET` 变体属性中筛出与当前画面相关的特殊态（注明「来自项目组件库变体」）。\n   - 同时列出建议执行的**数据压测项**（极限长昵称/长标题、超大数 `999,999,999` & 0/负数、列表 ×3 爆量）。\n\n用户勾选需要跑哪些压测、生成哪些交付状态画板后，进入第 5 节执行。\n\n## 5. 分步执行（`$fig`）\n\n按 `stress-recipes.md` 分两类执行：\n\n### 5.1 极限数据压测（基线差分法 + 自动清理）\n1. 先对原主画板跑一次布局基线扫描（记录原稿已有状态，避免误报旧问题）；\n2. 逐项克隆临时压测副本，按图层角色精准灌入极限长文、超大数值、列表爆量等测试数据；\n3. 对压测副本执行同口径几何体检，**只提取相对原画板「新引入」的破版项**（固定框裁剪 `+N px`、单行变多行、Auto Layout `HUG` 撑宽位移 `+N px`）；\n4. 若用户未要求保留压测副本，自动清理临时副本，仅将**归属到原画板节点 ID 与路径的精确风险报告**交付给用户（避免画布堆积垃圾帧）。\n\n### 5.2 生成可交付异常态 / 专有业务态画板（保留画布）\n1. 在原画板下方或右侧留白处克隆母板，命名为 `界面/\u003c模块>/\u003c状态>`；\n2. 优先复用本项目组件库中已有的空态/报错/加载组件，或直接切换组件实例到对应 Variant（如切换到 `状态=大招就绪`、`状态=冷却中`）；\n3. 缺少对应视觉组件时，使用简洁占位框搭建骨架并清晰标注 `[待补视觉/文案]`，绝不擅自编造正式上线文案。\n\n## 6. 改后自检与截图核对\n\n- **临时副本清零校验**：确认数据压测产生的临时副本已全部清理干净（除非用户要求保留），原画板零改动。\n- **交付态画板核对**：对保留下来的新状态画板逐张截图核对，确认布局无重叠、组件实例变体切换正确、未定文案已显性标记 `[文案待确认]`。\n\n## 7. 产出与交接\n\n- 回复固定包含：\n  1. 三源状态覆盖审计摘要（含从项目组件库发现的专有业务态）；\n  2. 极限数据基线差分体检表（每条附原画板节点直达链接、压测场景、精确 `+N px` 破版细节）；\n  3. 保留在画布上的新状态画板链接清单与 `[文案待确认]` 项。\n- **下游交接**：\n  - 压测暴露出需要拉宽容器或调整字号档 → 交接风险节点 ID 给 `layout-adapt`；\n  - 新生成的状态画板补完后 → 可直接交接给 `prototype-wire` 连入原型，或由 `handoff-doc` 归并进界面状态矩阵。\n","hasHistory":false,"versionCount":1,"clientLimits":[]},{"id":"prototype-wire","name":"交互原型一键连线","description":"为 Figma 静态画板批量搭建可播放的交互原型（Prototype 连线、弹窗打开与关闭、切页动效、列表滚动与流程起点）：先做命名辨识度快筛并按需提议串联命名整理，再结合通用控件视觉形态与语义位置识别触发点，先出预览清单确认后再增量写入连线并做死胡同与同名体检。当用户说「连原型」「做 prototype」「加切页动效」「把按钮和弹窗连起来」「让画板可以点着播放」「自动连线」时使用。不用于：修改页面视觉样式或布局尺寸、批量重命名图层、搭建组件规范库或生成前端代码原型。","path":".cursor/skills/prototype-wire/SKILL.md","triggerPrompt":"为该项目执行「交互原型一键连线」skill","content":"---\nname: prototype-wire\ndescription: 为 Figma 静态画板批量搭建可播放的交互原型（Prototype 连线、弹窗打开与关闭、切页动效、列表滚动与流程起点）：先做命名辨识度快筛并按需提议串联命名整理，再结合通用控件视觉形态与语义位置识别触发点，先出预览清单确认后再增量写入连线并做死胡同与同名体检。当用户说「连原型」「做 prototype」「加切页动效」「把按钮和弹窗连起来」「让画板可以点着播放」「自动连线」时使用。不用于：修改页面视觉样式或布局尺寸、批量重命名图层、搭建组件规范库或生成前端代码原型。\n---\n\n# 交互原型一键连线\n\n把 Figma 里摆好的静态画板批量接上可播放的交互连线与过渡动效（点击切页、开/关弹窗、返回、页签切换、超长滚动、演示起点），让设计师按 `Shift + Space` 或 Play 就能直接演练和评审。\n\n**只写原型交互（`reactions`、滚动方向、流程起点）。** 不修改视觉外观、布局尺寸、文案内容或图层命名。\n\n> **【Step 0 · 弹窗连线偏好记忆检查】**\n> 当本次范围包含弹窗/浮层交互，且 `project/memory/MEMORY.md` 中**尚未记录**「原型弹窗连线方式」偏好时，先用 `AskQuestion` 询问一次并立刻记入 `project/memory/`（`type: preferences`）：\n> - **A. 按画法自动选（推荐）**：整屏画全带暗底的弹窗帧走 `NAVIGATE + BACK`（零手补，播完即到位）；单独小卡片帧走原生 `OVERLAY + CLOSE` 并输出 5 秒手补清单。\n> - **B. 统一走原生浮层（`OVERLAY + CLOSE`）**：不管画板尺寸都按浮层语义连，统一在末尾列手补清单。\n> 记忆库已有记录时直接照此执行，不再重复问。\n\n## 1. 触发与边界\n\n- **适用场景**：交互稿/视觉稿已画好多个界面或弹窗，需要快速串成可点击播放的 Figma 原型用于走查或评审；已有原型补漏连线、统一调整过渡动效、补挂 PC/主机快捷键。\n- **明确不做什么**：\n  - 不顺手改图层名字（低辨识度时只提议串联 `naming-check`）。\n  - 不修改画板尺寸、字号、配色、对齐或组件结构。\n  - 不生成外部 HTML/React 代码原型（本技能只写 Figma 画布原生 Prototype）。\n  - **不覆盖设计师已拉好的连线**：默认只增量追加或更新用户本次确认的触发器，除非用户明确说「清空重连」。\n\n## 2. 前置读取\n\n1. `project/项目卡.md`：确认工作文件与目标平台——**只要项目平台包含 `PC` 或 `主机`，默认为每个弹窗自动补挂 `Esc` 关闭触发（`ON_KEY_DOWN`）**。\n2. `project/memory/MEMORY.md`：读取已记录的「弹窗连线方式」及动效节奏偏好。\n3. 操作 Figma 前先读官方技能 `figma-use`，并读取同目录附件：\n   - `control-heuristics.md`（通用控件四维识别词典）\n   - `api-recipes.md`（`use_figma` 增量写入、避坑与拓扑体检脚本）\n\n## 3. 安全与不动原则\n\n- **确认后才写**：必须先完成阶段 1–3 的扫描与预览清单确认，得到用户点头后才执行阶段 4 写入。\n- **严禁写入只读 Overlay 属性**：`overlayPositionType`、`overlayBackground`、`overlayBackgroundInteraction` 在 Plugin API 中为只读，写入会抛错并导致整段 `use_figma` 回滚；凡走原生 `OVERLAY` 的弹窗一律只在末尾交接手补清单。\n- **不破坏实例内部**：组件实例顶层可挂 `reactions`；不强行解绑（Detach）组件实例。\n- **不猜不明连接**：拿不准去哪的按钮标为「待确认 / 跳过」，绝不瞎连。\n\n## 4. 改前盘点：命名快筛 + 四维控件识别（只读）\n\n### 阶段 1：命名辨识度前置快筛\n先用只读脚本扫描目标范围内所有**顶层画板名**与**疑似可交互控件名**（按钮、图标容器、页签、卡片），评定辨识度：\n\n| 档位 | 判断现象 | 动作 |\n|---|---|---|\n| **高** | 画板有明确语义名（如 `界面/首页`、`弹窗/确认购买`），大部分交互控件名能看出功能 | 直接进入阶段 2 |\n| **中** | 画板名清楚，但部分图标按钮为 `Vector` / `Group 12` 等默认名 | 不打断，启用「截图 + 视觉形态 + 位置」交叉补位，低置信项标黄确认 |\n| **低** | 顶层画板大量为 `Frame 1/2/3`，或多数交互控件都是默认名 / 泛名 | 停下给出两选一：**① 优先推荐先串联 `naming-check` 仅规范「顶层画板 + 可交互控件」（轻量快速洗名，顺便提升 `Smart Animate` 匹配率）；② 跳过改名，靠截图 + 口述直接连** |\n\n### 阶段 2：画板定角 + 四维控件识别\n对所有目标顶层画板截图，对照 `control-heuristics.md` 完成两件事：\n1. **给每张画板定角色**：主界面 / 二级页 / 整屏带暗底弹窗 / 独立小卡片弹窗 / 加载过渡页 / 同界面状态变体。\n2. **四维交叉识别触发点**（不单靠名字）：\n   - **语义文案**（可穿透组件实例读内部文字）：返回、关闭、取消、下一步、确认，以及与某画板同名的按钮；\n   - **视觉形态**（看截图与矢量轮廓）：`← / \u003c` 返回、`×` 关闭、`? / i` 说明弹窗、齿轮设置、放大镜搜索、底部高对比实心大按钮主推进；\n   - **空间位置**：左上角独立小图标、弹窗右上/底中圆叉、弹窗全屏暗遮罩层（点空白关闭）、等宽横排 2–5 项页签栏、重复列表卡片；\n   - **目标形态反推**：结构几乎一致仅局部变化 → `SMART_ANIMATE`；加载态 → 提示是否加 `AFTER_TIMEOUT`。\n\n## 5. 分步执行与确认点\n\n### 阶段 3：连线预览清单确认（必停门禁）\n在对话里输出一张清晰的预览清单，经用户确认或微调后再动手：\n\n| # | 起点画板 · 控件 | 识别依据 | 触发与动作 | 目标画板 / 动效 | 置信度 |\n|---|---|---|---|---|---|\n| 1 | `界面/首页 · 购买按钮` | 命名 + 文案 | 点击 → 弹窗/跳转 | `弹窗/确认购买` · Dissolve 0.2s | 高 |\n| 2 | `弹窗/确认购买 · 右上角叉号` | 视觉 `×` + 右上角 | 点击 → 关闭/返回（+ PC/主机自动补 `Esc`） | 返回原页 | 高 |\n| 3 | `界面/首页 · 齿轮图标` | 视觉图标 | 待确认（未见对应设置画板） | 跳过 | 待确认 |\n\n### 阶段 4：增量写入原型（`use_figma`）\n严格按 `api-recipes.md` 执行：\n1. 读取节点现有 `reactions`，浅拷贝保留已有交互，只追加或替换同触发器的新动作（始终使用新版 `actions` 数组）。\n2. 若项目含 PC/主机，为每个弹窗顶层帧自动补挂 `ON_KEY_DOWN`（`device: 'KEYBOARD'`, `keyCodes: [27]`）→ `CLOSE` 或 `BACK`。\n3. 检查超长内容容器并开启对应 `overflowDirection`（竖向/横向滚动）；若当前页尚无流程起点，为入口画板写入 `page.flowStartingPoints`。\n\n## 6. 改后自检（拓扑体检）\n\n写入完成后立刻执行 `api-recipes.md` 的只读体检脚本，核对 4 项并汇报：\n1. **死胡同检查**：所有被连入的二级页、弹窗画板，是否至少存在 1 条 `BACK` / `CLOSE` 或回跳主流程的出口。\n2. **孤岛画板检查**：本次目标画板中，是否有除入口起点外没有任何连线指向的画板。\n3. **`Smart Animate` 同名检查**：使用智能动画的起止画板，核心变化图层名是否一致（不一致提前点名，说明播放时会退化为淡入淡出）。\n4. **原生 Overlay 手补清单**：凡走原生 `OVERLAY` 的弹窗帧，逐帧列出还需设计师在右侧 Prototype 面板手勾的项（居中位置 / 背景暗遮罩 / 点空白关闭）。\n\n## 7. 产出与交接\n\n- 回复固定包含：\n  1. 本次写入的画板链接与连线汇总表（含新增数、保留旧线数、跳过数、自动补挂的 `Esc` 弹窗数）；\n  2. 阶段 6 拓扑体检结果（死胡同、孤岛、`Smart Animate` 命名对齐提醒）；\n  3. 原生 `OVERLAY` 的 5 秒手补清单（若有），以及「请在 Figma 中按 `Shift + Space` 或点击右上角 Play 实播验收动效手感」提醒（AI 无法替代实播验收）。\n- **下游交接**：若体检发现因图层命名不一致导致 `Smart Animate` 无法平滑变形，可直接交接节点 ID 给 `naming-check` 定点对齐同名图层。\n","hasHistory":false,"versionCount":1,"clientLimits":[]},{"id":"canvas-annotate","name":"画布交互标注辅助","description":"辅助设计师完成 Figma 画布交互标注上墙与改稿后失效标注巡检：绝不替设计师脑补规则，按「控件全量对账查漏 → 4 栏签字核对表确认 → 三级样式寻源（项目规范 → 同文件已有标注页 → 问参考或通用兜底）→ 机械上墙（已拍板与橙红待定警示卡硬隔离）」执行，并绑定控件指纹支持后续改稿一键巡检失效标注。当用户说「写交互标注」「画布标注上墙」「给这页加交互说明」「拉红线写说明」「检查标注有没有过时」「标注对账」时使用。不用于：替策划或设计师拍板未知需求规则、修改业务画板本体样式、梳理新旧策划案差异或生成跨角色独立交付文档。","path":".cursor/skills/canvas-annotate/SKILL.md","triggerPrompt":"为该项目执行「画布交互标注辅助」skill","content":"---\nname: canvas-annotate\ndescription: 辅助设计师完成 Figma 画布交互标注上墙与改稿后失效标注巡检：绝不替设计师脑补规则，按「控件全量对账查漏 → 4 栏签字核对表确认 → 三级样式寻源（项目规范 → 同文件已有标注页 → 问参考或通用兜底）→ 机械上墙（已拍板与橙红待定警示卡硬隔离）」执行，并绑定控件指纹支持后续改稿一键巡检失效标注。当用户说「写交互标注」「画布标注上墙」「给这页加交互说明」「拉红线写说明」「检查标注有没有过时」「标注对账」时使用。不用于：替策划或设计师拍板未知需求规则、修改业务画板本体样式、梳理新旧策划案差异或生成跨角色独立交付文档。\n---\n\n# 画布交互标注辅助\n\n把设计师口述、策划案原文或原型连线里的交互逻辑，安全、整齐地整理并排版到 Figma 画布旁，同时在后续改稿时一键揪出“图改了、标注忘改”的失效隐患。\n\n**核心铁律：AI 只当「规则采访员 + 查漏清单官 + 机械排版工」，绝不当“替你编规则的作者”。** 不修改业务画板内部元素，不脑补任何未经确认的业务逻辑。\n\n## 1. 触发与边界\n\n- **适用场景**：\n  - **模式 A（查漏与上墙）**：给刚画完的交互/视觉画板补齐编号角标与右侧交互说明卡；\n  - **模式 B（改稿后失效标注巡检）**：画板删了按钮、挪了位置或改了文案后，扫描已有标注卡是否指空、漂移或错位。\n- **明确不做什么**：\n  - **严禁脑补业务规则**：缺排序、缺上限、缺报错、缺二次确认时，一律反问或留 `待定` 空槽，绝不写成“建议默认……”混进正式标注。\n  - 不改动业务画板本身的布局、样式与图层命名（所有标注一律放入画板外的独立 `标注/` 分组）。\n  - 不替代独立跨角色交付文档（归 `handoff-doc`）或新旧策划对比（归 `requirement-brief`）。\n\n## 2. 前置读取\n\n1. `project/项目卡.md`：确认工作文件、平台（PC / 手机 / 主机）与已关联组件库。\n2. `project/design-guide/`：检查是否已有标注规范、控件规范或历史 `project/reports/*-需求梳理.html`（复用已拍板的规则原话）。\n3. 操作 Figma 前先读官方技能 `figma-use`，并读取同目录附件 `annotate-recipes.md`（三级样式寻源脚本、通用兜底标注卡片构建、控件指纹绑定与失效巡检脚本）。\n\n## 3. 安全护栏与三级标注样式寻源\n\n### 3.1 信息来源红线（防背锅核心）\n标注卡里的每一句话，必须可追溯到以下 3 类来源之一：\n1. 上游策划案 / `requirement-brief` 里的明确原话；\n2. 画布上已画死或已连好 `prototype-wire` 的客观事实；\n3. 设计师本轮亲口确认（含口语简述）的规则。\n\n### 3.2 三级标注样式寻源（不另起炉灶）\n上墙前必须按顺序查找本项目标注样式：\n1. **一级 · 项目标注规范 / 组件库**：查 `project/design-guide/` 与已关联组件库，若有现成编号角标/标注卡片组件，直接实例化复用；\n2. **二级 · 同文件已有标注页**：无规范时，用只读脚本扫描同文件其他页面中的 `标注/` 分组或交互说明卡（截图确认），1:1 沿用团队已有的卡片宽、底色、字号与角标形态；\n3. **三级 · 询问参考 + 通用兜底方案**：全文件均未找到标注样式时，问用户一句**「项目里没找到现成标注参考，你有没有指定参考页/参考图？没有的话我就按通用标注方案（编号圆点 + 右侧 Auto Layout 卡片 + 已定/待定双色隔离）来排咯？」**，确认后按 `annotate-recipes.md` 的通用方案执行。\n\n## 4. 模式 A：查漏 → 签字 → 上墙流水线\n\n### Step 1：盘点原料与画板控件全集（只读）\n读取本轮全部已有原料（用户口述/策划原话/已有 `reactions` 原型线），同时扫描目标画板内所有疑似可交互控件与动态数据区，形成「画板控件全集」。\n\n### Step 2：反向查漏追问（只问真漏项）\n拿已有原料对账「画板控件全集」，一次列出两类缺口请设计师补充（允许直接回复“暂未定”）：\n- **漏讲的控件**：画板上存在但原料里没提到的按钮、图标、页签、输入区；\n- **漏说的关键边界**：超长截断、空态、失败报错、冷却/禁用条件、多端按键触发。\n\n### Step 3：30 秒「4 栏签字核对表」（上墙前唯一硬门禁）\n**严禁写成流畅散文**（防顺滑盲信漏看错字），强制输出极简 4 栏短句表格供设计师 30 秒核对签字：\n\n| 编号 · 控件 | 触发与动作 | 条件与数据规则 | 异常 / 待确认空槽 |\n|---|---|---|---|\n| ① 购买按钮 | 点击 → 弹确认框 | 余额足够直接扣费 | `[待确认]` 余额不足跳充值还是仅弹 Toast？ |\n\n- 凡 AI 归纳重述的句子前缀标 **`[AI归纳-请核对]`**；未拍板项前缀标 **`[待确认]`**。\n- **未收到设计师明确确认前，严禁调用 `use_figma` 上墙。**\n\n### Step 4：机械上墙 + 视觉硬隔离（`use_figma`）\n按 `annotate-recipes.md`（统一使用 `$fig` 构建，不调用已禁用的 `figma.create*` 或 `setPluginData`）执行：\n1. 在画板外创建独立容器 `标注/\u003c画板名>-交互说明`（天然被 `design-lint` 与 `naming-check` 豁免，绝不塞进业务画板内破坏布局）；\n2. 按寻源到的样式（或通用兜底样式），在控件旁生成 ①②③ 编号圆点，在画板右侧纵向整齐排列说明卡，每张卡带分类标签（`[交互]` / `[数据]` / `[动效]` / `[待定]`）；\n3. **已拍板 vs 待定视觉硬隔离**：\n   - 已确认正式规则 → 常规规范色/中性深灰卡片；\n   - 暂未定稿空槽 → **醒目橙红警示框 + `待定 · 勿直接写死` 顶标**，提醒研发勿自行臆测；\n4. 每张标注卡在图层名末尾写入结构化绑定指纹 `[ref:\u003ctargetNodeId>|\u003cstatus>|\u003crelX>,\u003crelY>|\u003c原文案>]`，供模式 B 无依赖巡检。\n\n## 5. 模式 B：改稿后失效标注巡检（只读）\n\n执行 `annotate-recipes.md` 的巡检脚本，解析当前页所有带 `[ref:...]` 指纹的标注卡，自动揪出 3 类风险并附节点链接：\n1. **指空失效**：绑定的 `targetNodeId` 已被删除；\n2. **文案漂移**：按钮/标题文案已改动，但标注卡记录的仍是旧文案；\n3. **位置错位**：目标控件坐标大幅移动（如 `> 40px`），原编号圆点已偏离控件。\n\n巡检完列出清单，经设计师确认后再同步更新位置或文本。\n\n## 6. 改后自检与坐标回验\n\n- **坐标几何回验**：上墙后先用脚本回验每个编号圆点是否真实落在目标控件边缘、且右侧标注卡与主画板无重叠；\n- **截图视觉核对**：对整个画板 + 右侧标注区截图复核，确认编号圆点与卡片编号 100% 一致、无文字截断；\n- 核对所有未确认空槽均已套用橙红警示样式，无任何一条 AI 擅自脑补的默认规则混入正式卡片。\n\n## 7. 产出与交接\n\n- 回复固定包含：\n  1. 标注容器与目标画板链接、采用的样式来源（项目规范 / 同文件参考页 / 通用兜底方案）；\n  2. 本次上墙条数（正式确认条数 + 橙红待定占位条数）；\n  3. 若含 `待定` 条目，顺手给一段可直接复制发策划的追问清单。\n- **下游交接**：标注完且待定项收口后，可直接把标注卡内容与画板 ID 交接给 `handoff-doc` 生成分角色交付文档，或交给 `design-lint` 做交稿前最终体检。\n","hasHistory":false,"versionCount":1,"clientLimits":[]},{"id":"comment-summary","name":"Figma 评论一键总结","description":"自动拉取 Figma 文件、页面或画板的全部评论串（默认含未解决与已解决并分开归类），按完整讨论上下文梳理成「待拍板争议 / 明确待改项 / 疑似可关闭 / 已解决归档」，按画板聚合並附带节点直达链接，按记忆交付对话精简清单或右侧屏可勾选 HTML 报告。当用户说「总结评论」「评论总结」「看看评论区说了什么」「梳理一下评审意见」「拉一下未读评论」「哪些评论还没改」时使用。不用于：对照新旧策划案找需求改动、自动回复或关闭评论、或直接修改 Figma 画稿。","path":".cursor/skills/comment-summary/SKILL.md","triggerPrompt":"为该项目执行「Figma 评论一键总结」skill","content":"---\nname: comment-summary\ndescription: 自动拉取 Figma 文件、页面或画板的全部评论串（默认含未解决与已解决并分开归类），按完整讨论上下文梳理成「待拍板争议 / 明确待改项 / 疑似可关闭 / 已解决归档」，按画板聚合並附带节点直达链接，按记忆交付对话精简清单或右侧屏可勾选 HTML 报告。当用户说「总结评论」「评论总结」「看看评论区说了什么」「梳理一下评审意见」「拉一下未读评论」「哪些评论还没改」时使用。不用于：对照新旧策划案找需求改动、自动回复或关闭评论、或直接修改 Figma 画稿。\n---\n\n# Figma 评论一键总结\n\n把分散在 Figma 各画板上的评审评论与多层回复，自动洗成**按行动优先级排序、按画板聚合、带节点直达链接**的执行清单，省去逐条点开气泡翻聊天记录的时间。\n\n**只做只读评论汇总与归类。** 不修改 Figma 画稿，不自动发回复，也不替设计师点击 Resolve（关闭评论）。\n\n> **【Step 0 硬门禁 · 交付形态记忆检查】**\n> 先读 `project/memory/MEMORY.md`：\n> - 若记忆库中**尚未记录**「评论总结」的默认交付形态（对话精简清单 / 右侧屏可勾选 HTML 报告），先用 `AskQuestion` 询问一次并等待回答，选定后立即在 `project/memory/` 新建或更新一条 `type: preferences` 记忆并同步 `MEMORY.md`：\n>   - **A. 对话精简清单**：秒出、结构紧凑，适合直接复制发群或快速开改；\n>   - **B. 右侧屏可勾选 HTML 报告**：复用 `_visual-kit`，支持逐条勾选已改完、划线批注存回与一键复制待问清单。\n> - 记忆库已有记录时跳过询问，直接开始拉取评论。\n\n## 1. 触发与边界\n\n- **适用场景**：评审会后汇总整份文件或单页的所有修改意见；查未读评论；核对哪些意见已拍板、哪些已改完但忘了点 Resolve；按画板排查待改项。\n- **明确不做什么**：\n  - 不修改业务 Figma 画稿（若用户看完总结点名要改某几条，再转交对应改稿/适配/原型技能）。\n  - 不对照外部策划文档做需求对比（归 `requirement-brief`）。\n  - 严禁在输出中查询、暴露或称呼用户本人的真实姓名或系统/Figma 登录名。\n\n## 2. 前置读取\n\n1. `project/memory/MEMORY.md`：按 Step 0 检查交付形态偏好。\n2. `project/项目卡.md`：若用户未在消息里给 Figma 链接，自动读取项目卡中的「工作文件」作为目标文件。\n3. 确认采用 HTML 交付后，再读 `../_visual-kit/html-spec.md` 与 `../_visual-kit/reader-kit.html`。\n\n## 3. 安全与接口防呆规则\n\n- **先建会话**：调用 `get_comments` 前必须先调 `create_session(fileKey, ...)` 并复用返回的 `sessionId`。\n- **分支链接取 `branchKey`**：链接格式为 `figma.com/design/:fileKey/branch/:branchKey/...` 时，必须把 `:branchKey` 当作 `fileKey` 传入。\n- **全量翻页防静默漏评**：`get_comments` 默认每页只返回 20 条，**必须显式传 `limit: 50` 并循环跟随 `nextCursor` 拉完全部页面**；若评论总数超过 200 条，先停下说明已拉取数量并建议用户缩小到单页（`pageId`）。\n- **默认拉全量（未解决 + 已解决）**：用户未限定状态时，**不传 `resolved` 参数**，拉取全部评论并在报告里分开归类；用户明确说「只看未解决」时传 `resolved: false`，说「只看未读」时传 `unreadOnly: true`，点名页面时传 `pageId`。\n- **`nodeId` 模式特殊限制**：官方 `get_comments` 传 `nodeId` 时**仅返回未解决评论且禁止组合任何其他过滤或分页参数**。若用户给了单画板链接且希望同时看已解决归档，应改按该画板所属 `pageId` 全量拉取后再按节点归属筛选。\n\n## 4. 评论拉取、串合并与画板反查（只读）\n\n1. **按条件全量拉取**：调 `get_comments` 拉齐所有根评论与回复（不传 `rootOnly: true`，确保拿到完整讨论串）。\n2. **还原完整讨论串（Thread）**：按根评论 ID 与时间顺序拼接每串回复，**以讨论串末尾达成的最新结论为准**，严禁把前几楼已被推翻的旧意见误标为待改项。\n3. **反查真实画板名与直达链接**：提取评论挂靠的节点 ID，用一次轻量只读 `use_figma`（或 `get_metadata`）把节点 ID 映射为「页面名 · 顶层画板名」，并生成可点击链接 `https://www.figma.com/design/\u003cfileKey>/?node-id=\u003c将冒号替换为短横线>`。挂在画布空白处、无归属画板的评论单列「画布散落评论」，不丢弃。\n\n## 5. 智能归类与输出结构\n\n严禁按时间流水账直接倾倒评论原文，必须合并同类项并按行动优先级分成 4 组（组内按「页面 · 画板」聚合）：\n\n1. **待拍板 / 争议项（P0 · 优先处理）**：未解决评论中存在多方意见冲突、提问无人回复、或涉及改需求/改流程的条目 → 列出「画板与直达链接 + 争议焦点 + 建议找谁确认」。\n2. **明确待改项（P1 · 直接开工）**：未解决且结论明确或已达成共识的修改意见 → 按画板列出「具体改动点 + 关键原话摘要 + 直达链接」。\n3. **疑似已改完待点 Resolve（清理提醒）**：状态仍为未解决，但讨论串末尾已出现「已改 / OK / 已更新 / 收到」等收口回复 → 单独提醒设计师顺手点关闭，保持评论区清爽。\n4. **已解决归档 / 纯同步备忘（P2 · 精简或折叠）**：`resolved` 评论与纯记录/表扬类 FYI → 对话版收成简明摘要，HTML 版默认套 `\u003cdetails class=\"dk-fold-box\">` 折叠收起，需要追溯历史决策时再展开。\n\n### HTML 交付补充动作（选 HTML 时）\n- 复用 `../_visual-kit/reader-kit.html` 4 段骨架写入 `project/reports/\u003c短标题>-评论总结.html`：\n  - 顶部 `.info` 标明文件链接、统计数字（总串数 / 待拍板 / 待改 / 疑似可关 / 已解决）；\n  - P0 待拍板与 P1 待改项使用 `.dk-checklist`（支持设计师边改边打钩 + 一键复制未确认项发策划/发群）；\n  - P2 已解决归档放入默认折叠区（含按画板/状态筛选）。\n- 确认 `127.0.0.1:8733` 本地服务运行后，调用 `browser_navigate(url=\"http://127.0.0.1:8733/reports/\u003cURL 编码文件名>\", position=\"side\", newTab=true)` 直接在右侧屏打开。\n\n## 6. 交付前自检\n\n- **无漏拉**：已跟随 `nextCursor` 拉完目标范围全部分页（或明确披露截断上限与当前范围）。\n- **无断章取义**：每条结论均结合了该评论串的全部回复，未把被推翻的早期楼层错当成待改项。\n- **链接与归属准确**：所有可定位评论均附正确 `node-id` 链接与画板名；散落空白处评论已单独兜底列出。\n- **HTML 规范**（HTML 模式）：无残留 `**` 或 `##`，`#design-notes` 元数据完整，已在右侧屏打开。\n\n## 7. 产出与交接\n\n- **对话内汇报**：\n  - 选对话版：直接输出 4 组归类清单 + 统计摘要；\n  - 选 HTML 版：确认已在右侧打开报告（附文件路径与 `✎`/`⤓` 存回提示），对话里只报统计数字与最紧迫的前 2–3 条 P0 争议。\n  - 若本轮刚首次确认交付偏好，附一句「已将你的评论总结交付偏好记入记忆库」。\n- **下游交接**：用户指定执行某几条待改项时，直接把对应的「画板节点 ID + 原话要求 + 关联讨论结论」交给 Figma 改稿、`layout-adapt` 或 `prototype-wire` 技能。\n","hasHistory":false,"versionCount":1,"clientLimits":[{"level":"unavailable","label":"WorkBuddy 不可用","detail":"WorkBuddy 走画布桥读不到 Figma 评论。"}]},{"id":"figma-translate","name":"Figma 文件一键翻译","description":"为 Figma 页面或画板执行一键多语言翻译与伪本地化压测：支持「快速理解模式」（外文稿秒翻中文看懂）、「多语言本地化模式」（先检索项目跨语种字号/字体映射规范，缺失时询问 1:1 映射或先定规范，对齐术语表、右侧并排克隆副本并穿透组件实例安全写入）以及「伪本地化膨胀压测模式」（按目标语种膨胀比例包方括号预检爆框），译后自动检测精确像素溢出、意外折行与 HUG 撑宽位移。当用户说「翻译画板」「一键翻译」「翻成英文」「翻成中文帮我看懂」「多语言版本」「本地化翻译」「出海翻译」「伪本地化压测」时使用。不用于：重命名图层、搭建组件规范库、批量改布局尺寸或总结评论。","path":".cursor/skills/figma-translate/SKILL.md","triggerPrompt":"为该项目执行「Figma 文件一键翻译」skill","content":"---\nname: figma-translate\ndescription: 为 Figma 页面或画板执行一键多语言翻译与伪本地化压测：支持「快速理解模式」（外文稿秒翻中文看懂）、「多语言本地化模式」（先检索项目跨语种字号/字体映射规范，缺失时询问 1:1 映射或先定规范，对齐术语表、右侧并排克隆副本并穿透组件实例安全写入）以及「伪本地化膨胀压测模式」（按目标语种膨胀比例包方括号预检爆框），译后自动检测精确像素溢出、意外折行与 HUG 撑宽位移。当用户说「翻译画板」「一键翻译」「翻成英文」「翻成中文帮我看懂」「多语言版本」「本地化翻译」「出海翻译」「伪本地化压测」时使用。不用于：重命名图层、搭建组件规范库、批量改布局尺寸或总结评论。\n---\n\n# Figma 文件一键翻译\n\n把 Figma 里的目标画板快速翻译成指定语言，兼顾**「多语言出海本地化」**与**「设计师本人把外文稿翻成中文快速看懂」**两类场景，全程保护原稿并在译后自动扫描溢出与折行风险。\n\n**只做文本翻译、按映射规范切换目标语种字体/字号，以及译后爆框体检。** 不覆盖原画板、不重命名图层、不擅自改动容器尺寸或解绑组件实例。\n\n## 1. 触发与边界\n\n- **适用场景**：将中文交互/视觉稿翻译成英/日/韩/德等出海多语言版本；拿到外文设计稿或社区参考文件，快速克隆一版中文理解稿。\n- **明确不做什么**：\n  - 不在未获明确授权时原地覆盖原稿（默认一律在原画板右侧并排克隆副本）。\n  - 不顺手改写组件库定义、不解绑（Detach）组件实例、不修改图层命名。\n  - 爆框时**不擅自把个别按钮硬缩成规范外字号**；只输出风险清单，需调布局时交接 `layout-adapt`。\n\n## 2. 前置读取\n\n1. `project/项目卡.md`：确认工作文件与项目背景。\n2. **跨语言文字映射规范检索（本地化模式必做）**：检查 `project/design-guide/` 下是否存在 `i18n.md`、`foundations.md`、`layout.md` 中的**多语言字体族 / 字号档位 / 行高映射表**（例如 `中文 24px → 英文 20px`），以及 `project/design-guide/glossary.md` 多语言术语表。\n3. 操作 Figma 前先读官方技能 `figma-use`，并读取同目录附件 `api-recipes.md`（混合字体加载、跨语种安全回退、实例内文字覆写与几何溢出检测脚本）。\n\n## 3. 双场景分流与安全护栏\n\n收到请求后先判断场景，避免给“只想看懂外文稿”增加无谓流程：\n\n| 场景 | 触发特征 | 前置门禁 |\n|---|---|---|\n| **快速理解模式** | 用户拿到外文稿想翻成中文自己看懂 | 跳过术语表与映射规范审批，按 1:1 保持字号（缺字时自动切中文安全字体）直接右侧克隆翻译 |\n| **多语言本地化模式** | 出海交付、多语言版本适配 | **必过两道门禁**：① 跨语种字号/字体映射规范核查；② 高频专有名词术语表确认 |\n| **伪本地化压测模式（可选）** | 正式翻译前先测布局抗膨胀能力（如预演德语/俄语 +35% 膨胀） | 右侧克隆压测副本，不需术语表；按目标语种真实膨胀比例生成带 `[ ... ]` 前后括号与重音标记的占位文案，快速揪出固定框截断（右括号消失）和 HUG 撑宽挤歪 |\n\n- **缺失字体前置预警**：扫描阶段若发现原画板存在本机未安装字体（`listAvailableFontsAsync` 未命中），提前告知用户并说明回退字体，避免静默换字破坏排版。\n\n- **原稿保护（固定默认）**：默认在**原画板右侧并排克隆副本**（间距留 120px，副本画板命名为 `原画板名 [语言代码]`，如 `界面/首页 [EN]`），方便中/外文并排对照。仅当用户明确要求「新建语言页」或「直接覆盖原稿」时才改变策略。\n- **零破坏例外保护**：纯数字、货币符号、时间日期格式、程序占位符（`{0}`、`%s`、`{{name}}`、`Lv.12`、`x3`）以及品牌 Logo 默认跳过不翻，列入跳过清单。\n\n## 4. 改前盘点与映射规范门禁（只读）\n\n1. **全量扫描文本节点**：按 `api-recipes.md` 遍历目标画板内所有可见 `TEXT` 节点（**穿透组件实例内部**，因为实例文字支持直接安全覆盖），同步记录每个节点译前的 `width / height / fontSize / fontName` 以及裁剪父容器边界作为基线。\n2. **跨语种文字映射规范核查（本地化模式必停门禁）**：\n   - 若 `project/design-guide/` 中**已有**当前语言 → 目标语言的字号/字体/行高映射规范：向用户简报命中的映射规则并按规范执行；\n   - 若**未找到**映射规范：用 `AskQuestion` 停下请用户二选一：\n     - **A. 先按 1:1 保持原字号直接翻译**（仅在原字体缺字时回退目标语种安全字体），译完看爆框体检再决定是否收字号；\n     - **B. 先制定「当前语言 ↔ 目标语言」的文字映射规范**（字体族 + 字号档位换算 + 行高），经确认写入 `project/design-guide/i18n.md`（或转交 `design-spec` 纳入规范），再按映射执行翻译。\n3. **术语表预扫（本地化模式）**：抽取高频业务词/专有名词，对照 `project/design-guide/glossary.md`（无则新建），把未登记的新词连同建议译法列给用户确认，防止同一术语跨页译法打架。\n\n## 5. 分步执行（克隆 → 映射字体字号 → 写入译文）\n\n严格按 `api-recipes.md` 批量执行：\n1. **右侧并排克隆副本画板**：将目标画板克隆到原画板右侧并加 `[EN]` / `[JA]` / `[ZH]` 等语言后缀。\n2. **安全加载字体并写入**：\n   - 写入每个 `TEXT` 节点前，必须用 `getRangeAllFontNames` 加载该节点涉及的全部字体（防止混合样式文本框抛错）；\n   - 若命中跨语种映射规范，或原字体不包含目标语种字形（如纯西文字体写入中文），先加载并切换为目标语种字体及对应字号档，再写入 `characters`；\n   - 保持对齐方式、颜色变量绑定与组件实例完整。\n3. **保存术语与映射文档**：若本轮新建或补充了 `glossary.md` 或 `i18n.md`，按 `AGENTS.md` 记录规则刷新右侧看板。\n\n## 6. 译后爆框与位移体检（含 HUG 容器防漏）\n\n翻译或伪本地化完成后立刻执行 `api-recipes.md` 的几何体检脚本并截图核对副本画板，输出 4 类精确风险清单：\n1. **固定容器裁剪截断（精确 `+N px`）**：译文超出带 `clipsContent = true` 的父容器或按钮边界（伪本地化下表现为右括号 `]` 被截断）；\n2. **意外折行风险**：译前单行文本（如按钮、页签、顶栏标题）译后高度激增变成 2 行及以上；\n3. **Auto Layout `HUG` 撑宽位移（Layout Shift）**：`HUG` 按钮不会触发裁剪，但会把自身撑宽导致挤歪兄弟元素或顶出父栏，必须一并标出宽度增量 `+N px`；\n4. **未覆盖硬编码文案提醒**：疑似写死在位图里、脚本扫描不到的文字提醒人工核对。\n\n**不擅自破规缩字号**：发现爆框先汇报精确清单（含节点直达链接、译前/译后尺寸对比），由用户决定是精简译文、调整多语言映射档位，还是交接 `layout-adapt` 调整容器。\n\n## 7. 产出与交接\n\n- 回复固定包含：\n  1. 副本画板链接与翻译模式（快速理解 / 多语言本地化）、应用的文字映射规则（规范映射或 1:1）；\n  2. 翻译统计（翻译节点数、字体回退数、跳过例外数及原因、新登记术语）；\n  3. 爆框/折行体检结果（带节点直达链接的风险表）与待用户判断项。\n- **下游交接**：若用户决定收紧多语言字号映射或扩大容器，把风险节点 ID 与 `i18n.md` 直接交接给 `design-spec` 或 `layout-adapt`。\n","hasHistory":false,"versionCount":1,"clientLimits":[]},{"id":"design-lint","name":"交付前规范体检","description":"交付前对 Figma 页面或画板执行全自动规范体检（验稿）：对照项目规范与已关联变量库，扫描野生色值与字号、文本溢出裁剪、安全区越界、移动端热区过小、亚像素坐标、隐藏废弃层、空容器与默认图层名残留，自动豁免美术贴图与标注层减少误报，按 P0/P1/P2 分级交付带节点链接的体检报告，低风险卫生项经用户确认后可一键代修。当用户说「交付前检查」「验稿」「规范体检」「查一下有没有野生字号或色值」「检查有没有溢出或隐藏图层」「帮我把关交稿」时使用。不用于：搭建或修改规范原文、直接重命名图层、批量改画板尺寸或梳理策划变更。","path":".cursor/skills/design-lint/SKILL.md","triggerPrompt":"为该项目执行「交付前规范体检」skill","content":"---\nname: design-lint\ndescription: 交付前对 Figma 页面或画板执行全自动规范体检（验稿）：对照项目规范与已关联变量库，扫描野生色值与字号、文本溢出裁剪、安全区越界、移动端热区过小、亚像素坐标、隐藏废弃层、空容器与默认图层名残留，自动豁免美术贴图与标注层减少误报，按 P0/P1/P2 分级交付带节点链接的体检报告，低风险卫生项经用户确认后可一键代修。当用户说「交付前检查」「验稿」「规范体检」「查一下有没有野生字号或色值」「检查有没有溢出或隐藏图层」「帮我把关交稿」时使用。不用于：搭建或修改规范原文、直接重命名图层、批量改画板尺寸或梳理策划变更。\n---\n\n# 交付前规范体检（验稿）\n\n在交付给视觉、动效或研发之前，帮设计师自动扫一遍 Figma 目标画板，把靠肉眼最难排查的**野生色值/字号、文字截断、安全区越界、亚像素发虚、隐藏废弃层与默认命名残留**按轻重缓急抓出来，附带节点直达链接。\n\n**默认纯只读体检。** 不擅自修改画稿；低风险卫生项仅在用户确认清单后代修，高风险结构改动交接给对应专职技能。\n\n> **【Step 0 硬门禁 · 报告交付形态记忆检查】**\n> 先读 `project/memory/MEMORY.md`：\n> - 若记忆库中**尚未记录**「交付前体检」的默认交付形态，先用 `AskQuestion` 询问一次并立刻记入 `project/memory/`（`type: preferences`）：\n>   - **A. 右侧屏可勾选 HTML 体检报告**：按 P0/P1/P2 分层，支持边修边打钩、划线批注存回与点链接跳 Figma；\n>   - **B. 对话精简体检表**：直接在对话框按 P0/P1/P2 输出问题表与直达链接。\n> - 记忆库已有记录时跳过询问，直接进入只读体检。\n\n## 1. 触发与边界\n\n- **适用场景**：交互稿/视觉稿准备交付研发或评审前做最终把关；排查零散野生色值/字号、隐藏废弃层、亚像素坐标和文本裁剪隐患。\n- **明确不做什么**：\n  - 不修改 `project/design-guide/` 里的规范原文（归 `design-spec`）。\n  - 不直接重命名图层（只报默认命名残留率，需要整理时交接 `naming-check`）。\n  - 不直接调整画板尺寸、字号档位或安全区布局（需要修改时交接 `layout-adapt`）。\n  - 不对照新旧策划案找需求改动（归 `requirement-brief`）。\n\n## 2. 前置读取\n\n1. `project/memory/MEMORY.md`：按 Step 0 检查交付形态偏好。\n2. `project/项目卡.md`：确认工作文件、目标平台（决定是否开启手机端 `\u003c 44px` 热区体检）与已关联资产库。\n3. **加载本项目体检基准**：读取 `project/design-guide/` 下已有的 `foundations.md`、`layout.md`、`components.md`、`naming.md`。若某份规范尚未生成，**自动降级为通用卫生体检**，并在报告顶部明确写出「本次缺失的规范基准（如色板/字号档）」。\n4. 操作 Figma 前先读官方技能 `figma-use`，并读取同目录附件 `lint-scripts.md`（只读全量扫描与低风险代修脚本）；若采用 HTML 交付，再读 `../_visual-kit/html-spec.md` 与 `../_visual-kit/reader-kit.html`。\n\n## 3. 安全原则与例外豁免（降噪防误报）\n\n为避免把合法的视觉表现当成报错刷屏，扫描时必须把以下元素归入**豁免清单**（单列说明，不计入 P0/P1 告警）：\n- **锁定图层（`node.locked === true`）**：设计师主动锁定的插画、底图与参考图自动跳过体检，不报噪音。\n- **美术与装饰层**：位图填充（`IMAGE`）、复杂插画矢量组、渐变/特效光晕层（不检查颜色变量绑定）。\n- **设计标注与说明板**：`标注/` 前缀节点、参考规范板、外部引导线。\n- **结构包装与已登记特例**：符合规范的 `_排版/` 容器（不报命名告警）；在 `layout.md` / `foundations.md` 中明确登记过的特大展示字或艺术字。\n- **组件实例内部**：只读透查文本截断与野生覆盖，不要求修改受控主组件内部结构。\n\n## 4. 全量只读体检（四大维度 + 同值聚合）\n\n按 `lint-scripts.md` 对目标画板执行一次只读遍历，收集 4 维度指标并按节点生成可点击 Figma 链接；**同一野生色值或野生字号出现多次时，必须按「同值聚合（×N 处）」汇总展示**，避免几十条重复报错刷屏：\n\n1. **基础规范一致性（Token & 样式）**\n   - 野生色值：可见非豁免节点的纯色填充/描边既未绑定变量/样式，也不在项目色板内（同值聚合，区分「100% 精确匹配已有 Token」与「近似匹配」）；\n   - 野生字号、混合文本样式与圆角/阴影：不在规范离散档位内的字号、单文本框内混用杂乱字号/字体（`mixed`）、以及未绑变量的圆角与阴影样式。\n2. **几何、安全区与可读性硬伤**\n   - 文本溢出裁剪：文本实际尺寸超出带 `clipsContent = true` 的父容器边界；\n   - 安全区越界：主交互控件或正文落出 `layout.md` 定义的安全区；\n   - 移动端热区过小：项目含手机端时，独立可交互按钮/图标热区宽或高 `\u003c 44px`。\n3. **组件与图层卫生**\n   - 亚像素坐标与尺寸：`x`、`y`、`width`、`height` 存在非整数小数（容忍 `0.01px` 浮点误差）；\n   - 隐藏废弃层：`visible === false` 的顶层或子级残留图层；\n   - 空容器：无填充、无描边、无特效且无子级的空 `FRAME` / `GROUP`。\n4. **命名健康度快筛（只查不改）**\n   - 统计 `Frame N` / `Group N` / `Rectangle N` / `Vector N` 等默认图层名占比，仅汇报健康度与典型节点，不越界改名。\n\n## 5. 分级汇总与可选一键代修\n\n### 5.1 P0 / P1 / P2 三级报告结构\n- **P0 · 阻断交付（必修）**：文本裁剪截断、主控件超出安全区、移动端关键热区 `\u003c 44px`、大面积野生字号/色值。\n- **P1 · 建议修完再交**：亚像素坐标/尺寸、零星野生色值/字号、疑似未复用主组件的孤立按钮。\n- **P2 · 卫生与命名提醒（默认折叠）**：隐藏废弃层明细、空容器、默认图层名残留率。\n- **豁免清单（单列）**：列出本次因插画/标注/已登记特例跳过检查的节点数与原因。\n\n### 5.2 低风险项确认后一键代修（默认不自动执行）\n报告末尾单列**「可一键代修清单」**，仅限 3 类零视觉破坏的操作，**必须经用户明确确认才执行**：\n1. 亚像素取整（四舍五入到整像素，不改视觉构图）；\n2. 删除用户核对确认废弃的空容器 / 隐藏残留层；\n3. 自动为「色值与已有本地/库颜色变量 **100% 完全一致**」的野生填充补绑变量。\n\n凡执行代修后，**必须重跑一次只读体检脚本 + 截图核对**，确认零新偏差再汇报。\n\n### 5.3 HTML 交付补充动作（选 HTML 时）\n- 复用 `../_visual-kit/reader-kit.html` 4 段骨架写入 `project/reports/\u003c短标题>-交付体检.html`（P0/P1 用 `.dk-checklist`，P2 与豁免清单套 `\u003cdetails class=\"dk-fold-box\">` 默认折叠）。\n- 确认 `127.0.0.1:8733` 服务运行后，调用 `browser_navigate(url=\"http://127.0.0.1:8733/reports/\u003cURL 编码文件名>\", position=\"side\", newTab=true)` 在右侧屏直接打开。\n\n## 6. 交付前自检\n\n- **基准诚实**：缺少 `foundations.md` 或 `layout.md` 时已显性声明降级范围，未编造字号/色板规则。\n- **零静默修改**：未经用户确认未改动任何画布节点；若执行了低风险代修，已二次体检并截图复核。\n- **链接与豁免齐全**：所有 P0/P1 均带正确 `node-id` 跳转链接，豁免项已列明原因。\n\n## 7. 产出与交接\n\n- 回复固定包含：\n  1. 体检总览（画板链接、P0 / P1 / P2 数量、豁免数量、已用规范基准）；\n  2. P0/P1 重点清单（HTML 版已在右侧打开时只拎 P0 前 3 条 + 文件路径）；\n  3. 「可一键代修清单」以及按职责拆分的下游交接建议：\n     - 改字号与安全区 → 交接问题节点 ID 给 `layout-adapt`；\n     - 清理默认图层名 → 交接目标画板给 `naming-check`；\n     - 发现规范缺口 → 交接给 `design-spec`。\n","hasHistory":false,"versionCount":1,"clientLimits":[]},{"id":"gamepad-nav-check","name":"手柄焦点流与多端体检","description":"面向主机与跨端游戏界面的手柄焦点流与多端操作纯只读体检：检查初始焦点与高对比聚焦态、基于画板真实坐标模拟 D-Pad 上下左右寻路定位断链与孤岛、排查纯鼠标反模式（纯 Hover/拖拽/过密靶区/无肩键切页）、校验弹窗模态焦点锁与返回恢复，以及底栏键位提示与 10-Foot 可读性风险；输出体检报告与给研发的焦点导航规则表（不修改画稿、不在画布画覆盖层）。当用户说「检查手柄焦点」「手柄导航体检」「手柄好不好操作」「查焦点断链」「主机适配交互检查」「方向键走线」「多端操作检查」时使用。不用于：搭建 Figma 交互原型连线、修改画板字号/尺寸、在画布上画标注卡片或做通用 Token 卫生体检。","path":".cursor/skills/gamepad-nav-check/SKILL.md","triggerPrompt":"为该项目执行「手柄焦点流与多端体检」skill","content":"---\nname: gamepad-nav-check\ndescription: 面向主机与跨端游戏界面的手柄焦点流与多端操作纯只读体检：检查初始焦点与高对比聚焦态、基于画板真实坐标模拟 D-Pad 上下左右寻路定位断链与孤岛、排查纯鼠标反模式（纯 Hover/拖拽/过密靶区/无肩键切页）、校验弹窗模态焦点锁与返回恢复，以及底栏键位提示与 10-Foot 可读性风险；输出体检报告与给研发的焦点导航规则表（不修改画稿、不在画布画覆盖层）。当用户说「检查手柄焦点」「手柄导航体检」「手柄好不好操作」「查焦点断链」「主机适配交互检查」「方向键走线」「多端操作检查」时使用。不用于：搭建 Figma 交互原型连线、修改画板字号/尺寸、在画布上画标注卡片或做通用 Token 卫生体检。\n---\n\n# 主机 / 手柄焦点流与多端操作体检\n\n在画稿进入开发联调前，从真实手柄玩家的操控路径出发，用坐标寻路模拟 + 主机交互规范把「焦点跳飞、按钮走不到、弹窗无退路、鼠标思维硬搬手柄」等问题提前扫清，并沉淀成研发可直接照着配表落地的焦点导航规则。\n\n**严格纯只读体检。** 绝不修改业务画稿，也不在 Figma 画布上绘制连线或覆盖层；发现需要改布局、连原型或上墙画标注的事项，统一列出节点清单交接给下游技能。\n\n## 1. 触发与边界\n\n- **适用场景**：PC/手机界面向主机/手柄端适配前的交互体检；新增系统弹窗、背包、商店、设置页的手柄焦点流评审；给程序交付焦点初始落点与方向键/肩键契约前自查。\n- **明确不做什么**：\n  - 绝不修改原画板，也不在画布上生成覆盖层图形（需把焦点规则上墙标注 → 交接 `canvas-annotate`）。\n  - 不帮画板绑定 Figma 交互原型触发器与 Esc 快捷键（归 `prototype-wire`）。\n  - 不直接调整字号、按钮高度或安全区边距（归 `layout-adapt`）。\n  - 不替代色值/Token/亚像素/命名体检（归 `design-lint` / `naming-check`）。\n\n## 2. 前置读取与 Step 0 偏好记忆门禁\n\n1. 读取 `project/项目卡.md`（确认平台是否含主机/PC 手柄、工作文件链接）、`project/memory/MEMORY.md` 以及 `project/design-guide/layout.md`（如有主机安全区与最小字号档红线）。\n2. 读取官方技能 `figma-use`（仅用于执行只读查询脚本），并读取同目录附件 `nav-audit-recipes.md`（6 维体检标准、键位映射表、纯只读 `$fig.query` 坐标提取与 D-Pad 寻路模拟脚本、交付表模板）。\n3. **Step 0 偏好记忆门禁（首次询问后写入 `project/memory/`，后续直接沿用）**：\n   - **手柄键位口径**：检查记忆库是否已记录用户的默认手柄键位口径。若无，使用 `AskQuestion` 询问一次：\n     - `Xbox + PlayStation 双口径`（如 `A/✕ 确认 · B/○ 返回 · LB/L1 RB/R1 切页`，推荐跨端项目）\n     - `仅 Xbox 口径`（如 `A 确认 · B 返回 · LB/RB 切页`，适合 PC+Xbox）\n     - `Xbox + PS + Switch 三端对照`（额外标注 Switch 东/南键确认差异）\n     确认后写入 `project/memory/`（`type: preferences`）并同步 `MEMORY.md`。\n   - **报告交付形态**：复用记忆库中已有的交付形态偏好（对话文字版 / 右侧屏可批注 HTML 报告）；若无记录，与键位口径合并在同一次 `AskQuestion` 中询问并记入记忆库。\n\n## 3. 安全与只读原则\n\n- **零写入画布**：全程只调用只读查询脚本与截图工具，绝不调用创建、修改、删除或连线写入接口。\n- **豁免清单透明**：纯背景图、装饰特效、`标注/` 分组、`_排版/` 辅助层及锁定图层（`node.locked === true`）默认不计入可聚焦控件，但必须在报告中简要说明豁免范围，避免漏检真实交互控件。\n- **动态/隐藏态诚实声明**：若当前画板未画选中/聚焦态变体或未提供相邻二级弹窗，在报告中明确标为 `[待确认·缺聚焦态视觉/缺跳转目标]`，不凭空脑补研发逻辑。\n\n## 4. 改前盘点与控件提取（只读）\n\n按 `nav-audit-recipes.md` 中的纯只读脚本扫描目标画板：\n\n1. **交互候选节点提取**：收集目标画板内所有可见、未锁定的可交互元素（按钮、页签、列表项、卡片、开关、滑块、输入框、关闭按钮等）的绝对包围盒 `(x, y, w, h)`、层级路径、组件名与变体属性（重点识别是否已有 `Focus / Focused / 聚焦 / 选中` 变体）。\n2. **结构分区识别**：按空间聚类自动划分区域（如顶部页签栏、左侧导航、主内容网格、右侧详情区、底部按键提示栏、模态弹窗层）。\n3. **辅助截图标定**：对目标画板执行 `get_screenshot`，结合视觉确认是否有「视觉看起来像按钮但图层没按控件建」或「纯靠 Hover 才出现文字」的隐性交互元素。\n\n## 5. 六维深度体检（核心执行）\n\n对每个目标画板依次跑完以下 6 项检查（细则与判定阈值见 `nav-audit-recipes.md`）：\n\n1. **初始焦点与聚焦态可见性**：\n   - 进屏是否有唯一、符合主任务预期的「初始焦点」建议落点；\n   - 组件库或当前画板是否具备高对比聚焦态（轮廓/放大/游标），不能仅靠微弱变色或鼠标 Hover 区分。\n2. **D-Pad 四向寻路模拟与断链 / 孤岛定位**：\n   - 基于真实 `(x, y, w, h)` 跑四向锥形投影寻路，抓出**不可达孤岛**（按任何方向键都走不到）、**死胡同**（进去后按反方向回不来）、**错位跳飞**（不规则交错排布导致下/右跳去意外控件）以及**跨区无桥接**（侧栏与主区/底栏之间断链）。\n3. **鼠标/触屏反模式体检**：\n   - 排查纯 Hover 浮层（Tooltip/次级操作按钮仅悬停可见）、无焦点拖拽排序、极小独立关闭 `×`、滚轮依赖型长列表、高频左右微调却无步进键设计的滑块、需要打字的输入框（未提示调起系统软键盘）。\n4. **模态焦点锁与返回恢复契约**：\n   - 弹窗/抽屉打开时焦点是否锁在模态内（防止后台背景控件被误操作）；\n   - 按 `B / ○` 返回时是否明确退回上一级，且**焦点能否恢复到触发它的原按钮**（而不是重置回页面顶部）。\n5. **肩键 / 扳机捷径与底栏提示栏（Button Prompt）**：\n   - 存在多页签（Tab）或筛选分组时，是否配置 `LB/RB`（`L1/R1`）或 `LT/RT`（`L2/R2`）快捷切换，避免玩家反复按十几下方向键回到顶部；\n   - 画面底部或角落是否有统一的键位提示栏，列出当前聚焦态下的全部有效按键，且无主按键冲突（如确认/筛选/返回打架）。\n6. **主机 10-Foot 远距离可读性与安全区联动**：\n   - 若项目卡含主机/TV 端，结合 `project/design-guide/layout.md` 抽查过小字号、紧贴屏幕边缘超出 5% 电视安全区的关键提示与操作栏。\n\n## 6. 报告自检\n\n交付前快速核对 3 件事：\n- 每条 P0/P1 风险都带**具体节点名、直达链接与可执行的修改建议**（不给“优化一下手柄体验”这类空话）；\n- 所有按键名称严格匹配用户记忆里的**手柄键位口径**（不混用口径）；\n- 凡涉及无法从单张画板判断的跨屏逻辑（如弹窗关闭后原按钮已消失时的兜底焦点），明确归入「待交互/策划确认项」，不替用户拍板。\n\n## 7. 产出与交接\n\n- 按记忆中的交付形态输出（对话文字版，或基于 `.cursor/skills/_visual-kit/` 生成 `project/reports/gamepad-nav-\u003c模块>-\u003c日期>.html` 并在右侧屏打开）：\n  1. **体检总览**：按 `P0 操纵阻断` / `P1 体验降级` / `P2 顺手优化` 分级计数；\n  2. **问题详情清单**：节点链接 + 现象（如“按右无法从筛选栏进入商品卡”）+ 建议改法；\n  3. **给研发的焦点导航规则表**：初始焦点、分区内方向键走法、跨区边界规则、肩键/快捷键映射、模态锁与返回焦点恢复规则；\n  4. **豁免范围与待确认项**。\n- **下游交接**：\n  - 需把焦点顺序与键位契约上墙画在画板旁 → 交接规则表给 `canvas-annotate`；\n  - 需顺手给弹窗补挂 Esc/按键原型体验 → 交接弹窗列表给 `prototype-wire`；\n  - 需调整主机字号档或收进 5% 电视安全区 → 交接越界节点 ID 给 `layout-adapt`；\n  - 需写入正式研发交接文档 → 规则表可直接并入 `handoff-doc`。\n","hasHistory":false,"versionCount":1,"clientLimits":[]},{"id":"asset-export-prep","name":"切图与资产导出前体检","description":"检查 Figma 切图交给程序或引擎前的导出设置、输出尺寸、九宫格、图集与文件名冲突，生成切图清单。当用户说「切图交付前帮我过一遍」「哪些图标漏配倍率」「导出会不会重名」「给这批资源补导出设置」时使用。先只读报告，确认后仅补写或统一指定节点的导出设置。不用于：批量重命名图层、整页样式验稿、实际导出文件或制作引擎图集。","path":".cursor/skills/asset-export-prep/SKILL.md","triggerPrompt":"为该项目执行「切图与资产导出前体检」skill","content":"---\nname: asset-export-prep\ndescription: 检查 Figma 切图交给程序或引擎前的导出设置、输出尺寸、九宫格、图集与文件名冲突，生成切图清单。当用户说「切图交付前帮我过一遍」「哪些图标漏配倍率」「导出会不会重名」「给这批资源补导出设置」时使用。先只读报告，确认后仅补写或统一指定节点的导出设置。不用于：批量重命名图层、整页样式验稿、实际导出文件或制作引擎图集。\n---\n\n# 切图与资产导出前体检\n\n让设计师在交付前知道：哪些资产可直接导出，哪些会切错或互相覆盖，哪些规则还要找程序确认。\n\n## 1. 触发与边界\n\n- 输入是指定的文件、页面、画板或切图节点，以及目标交付平台。产出是分级问题表、切图清单与可选的设置变更表。\n- 不改图层名、外观、尺寸、切片边界或图集；不创建切片、不转曲、不执行文件导出。图层语义整理交给 `naming-check`，整页规范体检交给 `design-lint`。\n\n## 2. 前置读取\n\n- 读项目卡、根目录《规范与命名》、项目现有切图规范及命名词表。按《画布通道对照》选只读盘点工具；官方通道读取当前 `figma-use` 的约定。\n- 先查 `project/memory/MEMORY.md`。首次且信息不足时，同轮询问切图口径（Unity / Unreal / Web 或移动端、倍率、尺寸要求、色彩空间）与交付形态（对话清单 / 右侧 HTML）。只把用户明确要复用的偏好按项目记忆约定保存。\n- 本次明确要求优先。没有项目依据的限制标为「待确认」；仍可先查漏配、路径碰撞等可确定的问题。\n\n## 3. 安全与不动原则\n\n- 默认只读。用户选择使用本技能、确认平台或接受建议文件名，都不构成写入许可。\n- 只允许在设计师确认**本次节点及其前后差异**后，改这些节点的 `exportSettings`（格式、位图倍率、后缀）。未选的节点、预设和其他配置原样保留。\n- 锁定节点及其子级、实例内部、远程库对象、权限或目标归属不明的节点只报告。不要解锁、解绑、改主组件来绕过限制。\n\n## 4. 改前盘点与例外归类（只读）\n\n1. 锁定文件与范围，按画板分批扫描，节点 ID 去重。分别记录：已有导出设置、显式 `SLICE`、尚无设置的候选（图标、底板、背景或立绘）。父资产的内部路径不要逐个当作独立图标。\n2. 对每项记录页面、图层路径、节点链接、可见性、几何与渲染边界、完整预设数组。区分「确认需要交付」和「看起来像切图」；只有前者未配置才算漏配。\n3. 单列跳过项及原因：隐藏草稿、标注、纯排版层、运行时绘制的文字或底色等。已有设置与跳过规则冲突时也要列出，不能静默丢弃。\n\n## 5. 分步执行与确认点\n\n按以下六项检查，证据不足时写明缺什么：\n\n| 检查项 | 判断口径 |\n|---|---|\n| 资产范围 | 整屏或动态文案是否被误切，独立图标是否被包进背景；检查外层切片及重叠内容。 |\n| 像素尺寸 | 按每条预设算预计输出像素，区分画布尺寸和导出尺寸。只在目标管线明确要求时检查偶数、压缩块对齐或二次幂。 |\n| 九宫格 | 找应保留边角、中心可拉伸的底板。按输出倍率列左/上/右/下边距及依据；阴影、圆角或纹理边界不明时请设计师标线，不猜数值。 |\n| 图集 | 区分重复使用的小件和独立加载的大背景/立绘；按项目图集预算、复用频率给建议。单张尺寸不能证明实际引擎内存或驻留策略。 |\n| 导出设置 | 比对必需格式、倍率、后缀与同组口径。区分固定宽高与倍率；检查切片重叠背景、SVG 活字依赖、描边与色彩空间。高级选项只提示，按目标渲染器判断。 |\n| 文件名 | 同时检查「当前图层名实际导出的路径」和「建议程序文件名」。分别算目录、后缀、扩展名，依目标文件系统查大小写碰撞、非法字符及非预期子目录。中文本身不是错误。 |\n\n- 先交报告和设置差异预览，然后停在只读状态。需要代配时，请用户选择变更表中的具体行。未指定写入时，报告就是完整交付。\n- 按 [导出检查与写入配方](export-recipes.md) 构建差异、保留原预设、检查过期快照并回读。项目术语缺代号时只给待确认项；映射表不自动重命名图层，也不代表文件已改名。\n\n## 6. 自检与结果回报\n\n- 每条问题附节点、证据和可执行建议；P0 为已证实阻断（如同目录同路径覆盖），P1 为画质/内存/适配风险，P2 为可选优化。未知的管线要求单列，不冒充阻断。\n- 分母分开报：已配、确认应切但未配、待确认候选、跳过。用代表资产的只读预览核对阴影、裁边、留白；只看了几何时明确写「未验证导出像素」。\n- 若发生写入，重新读取完整设置；区分已生效、无需变更、跳过、失败。回读不符或超时先停，核实实际状态，不重复盲写。\n\n## 7. 产出与交接\n\n- 问题表：优先级｜节点链接｜现状与依据｜对交付的影响｜处理建议。\n- 切图清单（每个输出一行）：图层路径与节点｜资产类别｜预计输出尺寸 px｜格式/倍率/后缀｜当前输出路径 → 建议程序路径｜九宫格左/上/右/下（px、倍率）｜图集建议｜状态。\n- 代配预览：编号｜节点｜哪条导出预设｜原设置 → 新设置｜保留项。按记忆交付对话或复用 `_visual-kit` 的 HTML 报告。\n- 给 `handoff-doc` 传清单、已验证配置和待程序确认项，不把文件名建议、九宫格估值写成已上线事实。\n","hasHistory":false,"versionCount":1,"clientLimits":[]},{"id":"handoff-doc","name":"分角色交付说明书","description":"基于 Figma 画板与上游已确认规则，按目标读者生成分角色交付说明书（视觉视角 / 动效视角 / 重构与研发 AI 视角）：只留当前生效真相不混施工历史、只写画布看不出来的状态与边界、自动归并同页兄弟状态帧、阻塞项与待确认缺口置顶、附给研发 AI 的读取协议与提取提示块，按记忆交付右侧屏 HTML、一键同步腾讯文档或本地 Markdown。当用户说「写交付文档」「出研发交付单」「整理给开发的说明」「给视觉或动效的交接文档」「handoff」「生成给研发 AI 读的页面映射」时使用。不用于：在 Figma 画布旁拉红线贴标注卡、对照新旧策划案找改动红线、搭建组件规范库或修改 Figma 画稿。","path":".cursor/skills/handoff-doc/SKILL.md","triggerPrompt":"为该项目执行「分角色交付说明书」skill","content":"---\nname: handoff-doc\ndescription: 基于 Figma 画板与上游已确认规则，按目标读者生成分角色交付说明书（视觉视角 / 动效视角 / 重构与研发 AI 视角）：只留当前生效真相不混施工历史、只写画布看不出来的状态与边界、自动归并同页兄弟状态帧、阻塞项与待确认缺口置顶、附给研发 AI 的读取协议与提取提示块，按记忆交付右侧屏 HTML、一键同步腾讯文档或本地 Markdown。当用户说「写交付文档」「出研发交付单」「整理给开发的说明」「给视觉或动效的交接文档」「handoff」「生成给研发 AI 读的页面映射」时使用。不用于：在 Figma 画布旁拉红线贴标注卡、对照新旧策划案找改动红线、搭建组件规范库或修改 Figma 画稿。\n---\n\n# 分角色交付说明书\n\n把已经画好的 Figma 页面与上游确认过的规则，按**目标读者真正关心的内容**输出精炼、可读、不失修的交付说明书，同时兼顾人类同事扫读与研发 AI 准确提取。\n\n**只做只读交付文档整理与输出。** 不修改 Figma 画稿，不脑补任何未确认的业务逻辑，也不在交付单里塞入旧版改名日志或已废弃方案。\n\n> **【Step 0 硬门禁 · 确认目标读者与交付载体】**\n> 先读 `project/memory/MEMORY.md`：\n> 1. **确认本次目标读者视角**（若用户首条消息未指明，用 `AskQuestion` 多选确认）：\n>    - 给视觉设计师（交互 → 视觉）\n>    - 给动效设计师（交互/视觉 → 动效）\n>    - 给重构 / 客户端研发（含研发 AI）\n> 2. **确认默认交付载体**（**仅当 `project/memory/` 未记录本技能载体偏好时顺带同轮问一次**，选定后立即记入 `project/memory/` `type: preferences` 并同步 `MEMORY.md`）：\n>    - **A. 右侧屏交互式 HTML 交付单**（配画板截图、角色切换、节点直达链接、一键复制 AI 上下文块）\n>    - **B. 一键同步生成腾讯文档**（调用 `user-tencent-docs` MCP 创建共享文档，失败自动降级本地 Markdown）\n>    - **C. 本地 Markdown 文件**（写入 `project/reports/\u003c短标题>-交付说明.md`）\n\n## 1. 触发与边界\n\n- **适用场景**：交互交视觉、交互/视觉交动效、设计交重构与研发（含研发 AI 代码还原）；刷新旧版失修的页面映射文档。\n- **明确不做什么**：\n  - 不在画布里生成 9000px 纯文字黑板（交付单落在可刷新、可搜索的文档载体中，画布只靠直达链接关联）。\n  - 不在画板旁拉编号红线卡片（归 `canvas-annotate`）。\n  - 不对照新旧策划案找改动边界（归 `requirement-brief`），不直接修画稿或命名（归 `design-lint` / `layout-adapt` / `naming-check`）。\n\n## 2. 前置读取\n\n1. `project/memory/MEMORY.md`：按 Step 0 检查交付载体偏好。\n2. `project/项目卡.md`：确认工作文件、目标平台（手机 / PC / 主机）与已关联组件库。\n3. **串联上游真相**：检查 `project/design-guide/`（`layout.md`、`foundations.md`、`components.md`、`i18n.md`）及 `project/reports/` 下同主题历史报告，复用已确认规则与自适应断点，不让规范和交付单各说各话。\n4. 读取同目录附件 `role-templates.md`；若选 HTML 交付，再读 `../_visual-kit/html-spec.md` 与 `../_visual-kit/reader-kit.html`；操作 Figma 只读提取前先读 `figma-use`。\n\n## 3. 四条交付铁律（防片面、防失修、防背锅）\n\n1. **只留「当前生效真相（Current Truth）」**：严禁把重命名施工史、`[RESOLVED]` / `[SUPERSEDED]` 旧案混进交付单；更新交付单时直接刷新覆盖并注明「生效日期 + 对应页面/画板 ID」。\n2. **只写画布看不出来的东西**：肉眼在 Figma 里一眼可见的普通色值/间距不重复抄成红线清单；篇幅集中给**状态流转、边界兜底、断点之间怎么过渡、组件回源、数据来源与多端键位**；完全沿用规范组件默认行为的直接写 **`沿用默认`**，不注水。\n3. **阻塞项与缺口置顶**：缺新组件、缺接口字段、存在未拍板红线，一律放在文档最顶部并标明「由谁拍板」，绝不让下游读完三页才踩雷，更**严禁脑补默认值**。\n4. **软体检提醒（不卡死生成）**：读取画板时顺手快扫一次文本裁剪截断与大面积默认命名（`Frame N`/`Group N`），若有明显硬伤在交付单顶部挂一行风险提示（建议补跑 `design-lint` / `naming-check`），但不强行中断文档输出。\n\n## 4. 只读盘点与兄弟状态帧归并\n\n用 `use_figma`（`$fig.query` 只读）和 `get_screenshot` 收集 5 类事实：\n1. **自动归并同页兄弟状态帧**：除用户点名的主画板外，扫描同页命名或内容关联的状态帧（如空态、报错、加载中、弹窗、移动端/4K 适配帧），归入同一份「界面状态矩阵」并附精确 `Node ID` 直达链接。\n2. **提取布局骨架与组件三层归属**：梳理容器层级（壳层固定尺寸 + 自适应区）及组件实例分类（壳层 Shell / 资产库 Library / 本地 Local）。\n3. **吸收画布已有交互事实**：自动读取画板上已连好的 `prototype-wire` 连线、以及画板旁 `标注/` 组里的已确认交互说明（橙红待定卡直接归入顶部「待补齐缺口」）。\n4. **软体检快扫**：记录是否存在 P0 文本溢出裁剪或高比例默认图层名。\n5. **按需截图**：HTML 交付时导出核心主画板清晰预览图存至 `project/reports/assets/\u003c短标题>/`。\n\n## 5. 按角色组装与交付\n\n严格按同目录 `role-templates.md` 对应的目标读者模板组织内容：\n- **给视觉**：信息层级权重 + 规范复用 vs 高光表现区 + 不可突破的交互/安全区底线；\n- **给动效**：入场/驻留/反馈/退场四拍触发时机 + 动效图层分组与锚点核查 + 节奏档位 + 需切图清单；\n- **给重构 / 研发（含研发 AI）**：\n  1. `🤖 AI 读取协议头`（页面 ID、跳过前缀 `[废弃·忽略]`/`标注/`、组件回源库、关联适配规范）\n  2. `阻塞项与待补齐缺口`（置顶，标明负责人）\n  3. `ASCII 布局骨架树 + 自适应/断点过渡规则`\n  4. `界面状态与流转矩阵`（含全部兄弟状态帧 `Node ID` 直达链接与入口/出口）\n  5. `组件与 Token 三层映射`（Shell / Library / Local + 核心变量）\n  6. `交互规则、动态数据边界与多端键位`\n  7. `给研发 AI 的结构化提取提示块`（明确要求未确认业务留 `TODO`）\n\n### 载体落盘动作\n- **HTML 版**：写入 `project/reports/\u003c短标题>-交付说明.html`，确认 `127.0.0.1:8733` 服务运行后用 `browser_navigate(position=\"side\", newTab=true)` 在右侧屏直接打开。\n- **腾讯文档版**：调用 `user-tencent-docs` 的 `doc_create_with_markdown` 生成在线文档并返回链接；若接口不可用或无权，自动降级为本地 Markdown 并如实说明。\n- **本地 Markdown 版**：写入 `project/reports/\u003c短标题>-交付说明.md`。\n\n## 6. 交付前自检\n\n- **真相干净**：无任何 `[SUPERSEDED]` 旧案或重命名过程日志混入；无 AI 擅自编造的业务规则。\n- **视角精准**：选了给视觉就不塞接口字段，选了给研发就补齐状态/数据/断点过渡与 AI 读取协议。\n- **链接与载体有效**：所有画板均附精确 `node-id` 链接；HTML 版无残留 `**`/`##` 且已在右侧屏实开。\n\n## 7. 产出与交接\n\n- 对话内汇报保持极简（不复述全文）：\n  1. 交付载体路径/链接与覆盖的读者视角、生效日期；\n  2. 顶部**阻塞项与 `[待补齐]` 清单**（最先需要补一句的 1–3 件事）及软体检提醒结果；\n  3. 若本轮刚首次记录载体偏好，附一句「已将你的交付载体偏好记入记忆库」。\n- **下游交接**：若顶部软体检报出截断或大面积默认命名，提示用户可一键交接 `design-lint` 或 `naming-check` 清理后再发给研发。\n","hasHistory":false,"versionCount":1,"clientLimits":[]},{"id":"design-value-summary","name":"设计价值总结与复盘","description":"根据已完成的设计稿、原型、项目笔记或研究记录，用专业设计术语撰写或审阅中文设计自评、工作汇报、项目复盘和作品集案例。当用户说「帮我写设计自评」「把这次改版写成作品集」「提炼我的设计贡献」「这段复盘太像流水账」时使用。不用于：诊断现有产品该怎么改、汇总评审评论或编写研发交付说明。","path":".cursor/skills/design-value-summary/SKILL.md","triggerPrompt":"为该项目执行「设计价值总结与复盘」skill","content":"---\nname: design-value-summary\ndescription: 根据已完成的设计稿、原型、项目笔记或研究记录，用专业设计术语撰写或审阅中文设计自评、工作汇报、项目复盘和作品集案例。当用户说「帮我写设计自评」「把这次改版写成作品集」「提炼我的设计贡献」「这段复盘太像流水账」时使用。不用于：诊断现有产品该怎么改、汇总评审评论或编写研发交付说明。\n---\n\n# 设计价值总结与复盘\n\n从已有材料中提炼设计师改变的关键规则。用专业术语说明这项决定为什么成立，再用与原目标相符的证据说明它做到了哪一步。\n\n## 1. 触发与边界\n\n- 本技能写「我为什么这样设计，这项决定有什么价值」。只想找产品现状与优化方向，归 `product-review`；要研发按规则实现，归 `handoff-doc`；要把评审评论整理成待办，归 `comment-summary`。\n- 只谈已做的工作或已形成的方案。最终稿能证明设计表达，不能据此虚构调研、备选、迭代史或个人主导权。\n\n## 2. 前置读取：选择岗位和读者\n\n读项目卡、记忆索引和《规范与命名》。以用户本轮指定的岗位、读者和栏目为准，未指定时用项目卡岗位。由岗位决定取材角度：\n\n| 岗位 | 优先追溯的设计判断 |\n|---|---|\n| 交互 | 任务流在哪里中断；哪些决策上下文需要继承；操作前馈、状态反馈或错误恢复分别支持什么判断。 |\n| 视觉 | 信息优先级如何转译成视觉层级；跨页面保留了哪些品牌识别线索；主次关系由什么画面证据体现。 |\n| 动效 | 状态转换如何保持空间连续性；反馈何时发生、是否阻塞下一次操作。只有静帧时不推断播放性能。 |\n| 重构 | 哪条组件状态或响应式约束可跨场景复用；覆盖哪些内容和容器条件。没有工时对照不宣称降低开发成本。 |\n\n## 3. 只读材料与写入边界\n\n口述、已有段落、截图或笔记都能起笔；只有需要定位 Figma 证据时才按画布通道对照只读指定节点。已有评估、交付单或评审记录可作来源，不必重跑上游技能。方案的交付记录不能替代上线效果证据。\n\n「对齐写法」在对话里给样稿；「直接成稿」在对话里给可用正文。用户明确要写入 Markdown 或指定文档时再写入约定位置；不修改原始设计材料。\n\n## 4. 材料盘点：找决定与证据\n\n先选一项真正改变用户理解、选择、行动或表达空间的决定。区分材料可见事实、设计师当时的理由和事后解释。只有归属或事实缺口会改变主结论时，才集中问一个关键问题。\n\n| 材料支持到哪一层 | 正文怎样收束 |\n|---|---|\n| 画稿、可演示原型、评审或交付记录 | 写「已设计／原型支持／已交付」及具体机制。效果仍是预期；缺验证时给一个验证任务和观察信号。 |\n| 可用性测试、访谈或观察 | 指明任务、条件与观察结果；有数量就保留分子和分母。个别参与者的表现不外推到总体。 |\n| 上线数据 | 指明人群、时间窗、基线和指标口径；同期改动无法拆分时只写观察到的变化。业务结果和个人贡献分别归因。 |\n\n## 5. 提炼论证，校准术语\n\n1. 沿「痛点或创作机会 → 难点 → 思路与取舍 → 解法机制 → 设计执行 → 有效性」组织判断，不必写成六个栏目。难点要有冲突；取舍要说清优先满足谁的哪项任务；有真实备选才比较。\n2. 标题直接命名核心判断。正文选一两个最准确的术语，写清**术语作用于什么对象，在什么条件下改变哪条规则**。说明「任务流连续性」要指出跨阶段继承了什么；写「操作前馈」要指出确认前呈现哪项后果。用可复核的细节支撑术语，删掉操作流水账。\n3. 将**机制**与**质量判断**分开。「控件一致性」须有同类控件及其共有规则；「体验流畅度」「易用性」须有任务表现或验证办法。术语易混或改写原句时，按需查 [交互术语与使用判据](interaction-language.md)。\n4. 默认每条主线给一个判断式标题、一小段正文；有验证再补一句结果及其边界。对齐专业浓度时参照 [两种证据条件下的成稿](worked-examples.md)。同一段若只换项目名也能复用，退回材料补具体取舍。\n\n## 6. 成稿自检\n\n- 判断和术语能否指回画板、状态对照、口述或测试记录？跨入口的交互统一性与单个界面的视觉层级有没有混写？\n- 是否写清设计师负责的决定与团队成果？证据不足时不写「我主导」；测试或指标不支持原假设时保留反例。\n- 有效性是否回答开头的目标？删除没有任务条件的「显著提升易用性」、没有基线的效率百分比，以及与结论无关的执行细节。\n\n## 7. 产出与交接\n\n| 用户意图 | 给出的内容 |\n|---|---|\n| 先对齐思路或口吻 | 一个主判断、一段代表性样稿；有关键不确定点才补一句。对齐一个点即可，不逐项追问。 |\n| 写自评或工作汇报 | 优先沿用指定栏目。「设计目标」写体验目标；「关键结果」写可核对的达成项及口径；「完成情况」区分方案、交付、上线、验证。 |\n| 写作品集或项目复盘 | 围绕关键取舍成稿，标出最能说明机制的一张状态对照、原型片段或任务观察。跨项目归组时，归属和证据分别保留。 |\n| 审阅已有稿 | 只指出最影响可信度的断点，再给一段可直接替换的表述。保留已核对的事实与数字。 |\n\n来源定位随有争议的结论附上即可，不把证据盘点表全部搬进正文。文件交付按 `AGENTS.md` 的记录与看板约定处理。\n\n方法出处：[设计取舍的提炼](https://github.com/jpoindexter/design-case-study-skills/blob/main/skills/extract-design-rationale/SKILL.md)、[成效证据与归因](https://github.com/Owl-Listener/designer-skills/blob/main/design-ops/skills/design-impact-reporting/SKILL.md)、[中文绩效自评结构](https://github.com/stevenchouai/manage-up/blob/main/skills/performance-review/SKILL.md)。日常使用不依赖联网。\n","hasHistory":false,"versionCount":1,"clientLimits":[]},{"id":"naming-check","name":"语义化命名","description":"检查并批量整理 Figma 页面的图层命名：全量扫描、按功能分类、按中文规范分批重命名、截图核对、每 500 节点抽样质检并维护项目词表。当用户说「命名检查」「整理命名」「图层改名」「语义化命名」「交付前检查命名」时使用。不用于：修改视觉样式、调整布局尺寸或搭建设计规范。","path":".cursor/skills/naming-check/SKILL.md","triggerPrompt":"为该项目执行「语义化命名」skill","content":"---\nname: naming-check\ndescription: 检查并批量整理 Figma 页面的图层命名：全量扫描、按功能分类、按中文规范分批重命名、截图核对、每 500 节点抽样质检并维护项目词表。当用户说「命名检查」「整理命名」「图层改名」「语义化命名」「交付前检查命名」时使用。不用于：修改视觉样式、调整布局尺寸或搭建设计规范。\n---\n\n# 命名检查\n\n把一页里的图层从 `Group 123`、`Frame 456` 这类默认名，改成按功能起的中文名，让设计师和开发的 AI 只看名字就知道它是什么。\n\n命名规则以包体根目录 `规范与命名.md` 为准（前缀、标准词、词表），本技能只规定流程。操作 Figma 前先读官方技能 `figma-use`。\n\n**只改名字。** 不动外观、布局、交互、组件属性和图层结构。\n\n## 核心原则：先看懂功能，再起名\n\n起名不是排格式，是理解。给任何图层起名前先回答：它在产品里起什么作用？\n\n三项禁止：\n\n1. **不按外观起名**：不叫 `黄色块`、`大字`，叫 `控件/确认按钮`、`分区/标题`。\n2. **不拿单个文字当整组的名字**：容器里有「重新生成」「应用」两个按钮，叫 `组合/生成操作按钮组`，不叫 `控件/重新生成`。\n3. **不把说明文字当名字**：「单点触控点击控制小鸟向上飞行」是规则描述，名字是 `分区/玩法规则/点击飞行`。\n\n起名前自问三句，有一句答「否」就不能定：\n\n1. **具体**：只看这个名字，能知道它干什么吗？（`控件/按钮` 不行，`控件/确认按钮` 可以）\n2. **准确**：名字对应的是真实功能，而不只是最显眼的那行字吗？拿不准就截图看。\n3. **一致**：同一个功能在别处也叫这个名字吗？\n\n## 开始前\n\n- 问清范围：哪一页、哪几个画板。整页批量改名前必须得到用户确认。\n- 建议用户先复制一份页面或开 Figma 分支再改；用户说直接改也可以。\n- 读 `project/design-guide/naming.md` 项目词表，没有就新建。\n\n## 阶段 1：扫描和基线\n\n### 1.1 全量扫描\n\n用 `use_figma` 遍历目标页，**不限深度**。遇到组件实例：实例本身可以改名，不进入它的内部（实例内部节点 id 以 `I` 开头，不能改）。\n\n```javascript\nlet editable = 0, instanceTop = 0, instanceInner = 0;\nfunction walk(node) {\n  if (node.id.startsWith(\"I\")) { instanceInner++; return; }\n  editable++;\n  // 在这里记录命名情况\n  if (node.type === \"INSTANCE\") { instanceTop++; return; }\n  if (\"children\" in node) for (const c of node.children) walk(c);\n}\n```\n\n统计并分类：\n\n- 可改图层总数；实例顶层数；实例内部数（单独报告，不计入总数）\n- **合格**：有前缀，且名字能说清具体功能\n- **泛名**：有前缀但说不清功能（见 1.3）\n- **不合格**：没有前缀、默认名、半中半英\n\n### 1.2 预扫词表\n\n改名前先扫一遍页面里所有文字和现有图层名：\n\n1. 收集高频词（出现 10 次以上），如模块名、玩法名、专有控件名。\n2. 对照 `规范与命名.md` 的标准词和项目词表，找出表里没有的词。\n3. 把这些新词连同建议的英文代号列给用户确认，确认后登记进词表，再开始改名。\n\n### 1.3 泛名黑名单\n\n下面这些名字格式对，但说不清功能，不能批量使用：\n\n```\n控件/形状、控件/行、控件/容器、控件/图标/矢量、控件/图标/小、\n控件/圆、控件/分割线、控件/包装、控件/标签、组合/组/…、\n控件/方块、控件/框、控件/列、控件/盒子、控件/组\n```\n\n判断不了功能时用 `待定/类型/节点id`，比泛名好：待定会被人看到，泛名会把问题藏起来。\n\n### 1.4 顶层结构\n\n- 列出页面根容器的所有直接子级。\n- **每个顶层画板都要截图**，按画面内容（不是只看里面的文字）起名。\n- 页面根容器是规范板，不是界面，用 `规范/用途`，不用 `界面/`。\n\n## 阶段 2：功能分类\n\n给单个图层起名前，先把整页图层归到 `规范与命名.md` 的前缀里。\n\n- 同一种元素出现在不同位置：同前缀，用后缀区分。\n- 光标指示 ≠ 箭头图标：光标是设计标注，归 `标注/`。\n- 引导线 ≠ 分割线：引导线是标注，分割线是产品界面。\n- 设计标注不归到产品界面的前缀里。\n- **父子不同名**：起名时就检查，不要等事后审计。\n\n### `_排版/` 包装层\n\n同时满足以下三条，就归 `_排版/`：\n\n- 只为排版存在（自动布局的内边距、间距、对齐）；\n- 自己没有功能（不能点，不是有名字的区域）；\n- 真正有功能的是它的子级，它只负责摆放。\n\n常见写法：`_排版/内边距`、`_排版/横排`、`_排版/竖排`、`_排版/间隔`、`_排版/图标框`、`_排版/定宽/1200`。\n\n`_排版/` 是正确分类，不算泛名，统计合格率时从分母里去掉。\n\n### 界面名去重\n\n多个画板是同一个界面时，名字必须唯一：`界面/功能/状态` 或 `界面/功能/变体`。按顺序找区分依据：\n\n1. 界面状态：默认、悬停、选中、禁用、加载中、空状态、错误\n2. 视图方式：列表、网格、详情、树状\n3. 流程步骤：第1步-草稿、第2步-审核、第3步-确认\n4. 内容变体：有数据、无数据、筛选后、搜索结果\n5. 实在不行用编号：`界面/商城/变体01`，并标给用户确认\n\n## 阶段 3：怎么推断名字\n\n先整体看这个图层：父级是什么（上下文）、同级是什么（角色）、子级是什么（组成）、画面长什么样（大于 100px 就截图）。**名字说它做什么，不说它里面写了什么字。**\n\n按优先级：\n\n1. **看子级判断功能（最高）**：直接子级里有两个以上像控件的东西（实例，或有内容的 frame），就是多控件容器，按整组功能起名（`组合/操作按钮组`、`控件/页签栏`）；只有一个控件，按那个控件的功能起名；只有文字，读最大的那行字辅助判断。读文字时可以读到实例内部，改名时不进实例内部。\n2. **按位置配对标注**：文字说明和 frame 按纵向距离配对（找上方最近的文字，通常相距 60–120px），**不按图层顺序**，图层顺序和画面顺序常常不一致。\n3. **截图核对**：起完名截图对一遍；界面级必须截图。\n4. **看尺寸和结构推断**：宽高、填充、子级结构、在层级中的位置。\n5. **跨位置一致**：相同或相似的控件在不同位置用同一套名字。\n6. **兜底**：以上都定不了，用 `待定/类型/节点id`，不要为了避免待定去猜一个泛名。\n\n## 阶段 4：分批执行\n\n| 批次 | 范围 | 要点 |\n|---|---|---|\n| 1 | 规范板、界面级、标注、`_排版/` | 最高层；每个界面都截图 |\n| 2 | 区域、面板、实例顶层 | 这一批做跨界面一致性检查 |\n| 3 | 深层按功能起名 | 不限深度，按阶段 3 推断 |\n| 4 | 统一格式 | 前缀、分层符号、去掉冒号和下划线等旧格式 |\n| 5 | 按词表统一用词 | 同义词换成标准词（「不可点」→「禁用」）；新词先问用户再登记；不留半中半英 |\n| 6 | 深层叶子图层 | 只按上下文推断：读父级名、同级名、内容 |\n| 7+ | 定点清理 | 父子同名、泛名、实例名和主组件对不上 |\n\n每批做完都跑一遍统计，报告全部指标。\n\n### 叶子图层\n\n不批量套泛名。逐个读父级和同级：\n\n- 父级是 `面板/属性编辑/血量`，子级是矩形 → `资源/血条底`\n- 父级是 `控件/取色弹窗`，子级是圆 → `控件/取色色相环`\n- 没有上下文 → `待定/类型/节点id`\n\n### 实例\n\n- 实例顶层可以改名，名字应和它的主组件功能一致。\n- 实例内部不能改，跳过并报告数量；但可以读里面的文字来给父级起名。\n\n### 抽样质检\n\n每改 500 个图层停一次：\n\n1. 随机抽 15 个改过的图层。\n2. 逐个截图（小图层读文字）。\n3. 判断名字和功能是否对得上。\n4. **错 3 个及以上（超过 20%）就停下**，先找出起名逻辑的问题再继续。\n5. 抽样结果记进报告。\n\n## 阶段 5：截图审计\n\n| 层级 | 覆盖 |\n|---|---|\n| 界面（顶层） | 全部截图 |\n| 区域、面板 | 全部截图 |\n| 弹窗、编辑面板 | 全部截图 |\n| 控件（叶子） | 每种前缀抽 2–3 个 |\n\n小于 100×100 或截图看不清的图层，改为读里面的文字判断。\n\n### 常见错误（按出现频率）\n\n1. 多控件容器按其中一个控件起名\n2. 对话区里 AI 回复和用户消息搞反\n3. 某个面板的空状态被当成通用空状态\n4. 父子同名\n5. 说明文字被当成控件名\n6. 用「内容区」「容器」这类结构名代替功能名\n7. 作者名、日期被当成标题\n8. 半中半英（「Core玩法」）\n9. 用画板尺寸（1200、30）当界面名\n10. 弹窗标题藏在实例里没读到，弹窗只拿到结构名\n\n## 阶段 6：跨界面一致性\n\n- 各界面里相同的功能区域名字必须一致。\n- 实例顶层名和主组件名对不上的，列出来处理。\n\n## 阶段 7：定点修复和最终核对\n\n只修有问题的，不重扫全页：泛名改成具体名或待定；父子同名给子级加区分词；实例名对齐主组件；半中半英改成完整中文。\n\n## 阶段 8：报告\n\n报告写入 `project/design-guide/命名报告.md`：最上面是本次结果，历次数据放在后面的附录，不混在一起。\n\n指标：\n\n- 可改图层总数（不限深度，不含实例内部）\n- 合格率 = 合格数 ÷（总数 − `_排版/` − 实例顶层）\n- 泛名数量和明细\n- `_排版/` 数量（单列，不扣分）\n- 父子同名数量\n- 待定数量（功能确实不清时是合理的）\n- 实例名对齐率\n- 本次新登记进词表的词\n\n在对话里给摘要，列出待定图层和需要用户拍板的新词。按 `AGENTS.md` 的记录规则，在右侧打开报告和词表。\n\n## 附录：实战教训\n\n1. 界面级起名必须截图，只看文字推断的错误率曾是 100%（5 个全错）。\n2. 遍历限制深度 7 层会漏掉 45% 的图层，要遍历到底，只在实例边界停。\n3. 批量套 `控件/形状` 会制造大量泛名，要按上下文推断或用待定。\n4. 强行把待定压到 0 会导致乱猜；待定是诚实的，泛名会藏问题。\n5. 对话区、弹窗是起名错误的高发区：嵌套深，角色容易搞反。\n6. 小于 100px 的图层别信截图，改读文字。\n7. 父子同名要在起名时防住，别等事后审计。\n8. 实例顶层可以改名，但要和主组件对齐。\n9. 页面根容器是规范板，不是界面。\n10. 统计口径要严：不限深度，可改图层和实例内部分开算。\n11. 实例边界：改名在这里停，读文字可以穿进去。\n12. 有两个以上并列控件的容器，要起整组的名字。\n13. 半中半英比纯中文更糟，「核心玩法」好过「Core玩法」。\n14. `_排版/` 是正确分类，从合格率分母里去掉才是诚实的指标。\n15. 界面名必须带状态，53 个 `界面/模型` 毫无用处。\n16. 抽样质检几秒钟，能挡住成千上万个错名扩散。\n","hasHistory":false,"versionCount":1,"clientLimits":[]},{"id":"skill-authoring","name":"编写设计技能","description":"编写或重构本包体里的设计技能（SKILL.md）：统一 7 段骨架、规范触发描述与负向排除、控制篇幅与渐进式披露、约定多技能串联交接并做触发验收。当用户说「写一个新 skill」「新建技能」「重构某个技能」「怎么写设计技能」「优化技能触发」时使用。不用于：修改业务 Figma 画稿、搭建项目设计规范或调整具体项目卡内容。","path":".cursor/skills/skill-authoring/SKILL.md","triggerPrompt":"为该项目执行「编写设计技能」skill","content":"---\nname: skill-authoring\ndescription: 编写或重构本包体里的设计技能（SKILL.md）：统一 7 段骨架、规范触发描述与负向排除、控制篇幅与渐进式披露、约定多技能串联交接并做触发验收。当用户说「写一个新 skill」「新建技能」「重构某个技能」「怎么写设计技能」「优化技能触发」时使用。不用于：修改业务 Figma 画稿、搭建项目设计规范或调整具体项目卡内容。\n---\n\n# 编写设计技能\n\n本技能用于新建或重构设计类技能，确保所有技能格式统一、触发精准、互不冲突，并能在单次任务里顺畅串联多个技能。\n\n**只写或改技能文件与路由登记。** 不顺手改业务 Figma 画稿，也不改动 `project/` 下的项目规范内容。\n\n## 1. 触发与边界\n\n- **适用场景**：新增一个设计工作流技能（如适配调稿、交付检查、评论总结），或把踩过坑的旧技能按统一标准重构。\n- **明确不做什么**：\n  - 不把单个项目的具体色值、字号、分辨率写死进技能（这些属于 `project/design-guide/`）。\n  - 不在技能里重复抄写 `AGENTS.md` 或 `规范与命名.md` 已有的全局规则，一律改为引用。\n  - 不直接写进 `~/.cursor/` 全局目录；本包体技能全部放在 `.cursor/skills/\u003cskill-id>/`。\n\n## 2. 前置读取\n\n动笔写新技能前，先核对以下内容，避免和现有体系冲突：\n\n1. `AGENTS.md`：核对已有任务路由、全局改稿约束、记录外显与多技能串联规则。\n2. `规范与命名.md`：核对统一术语、中文命名和标准词。\n3. `.cursor/skills/` 下所有已有技能的 frontmatter（`name` + `description`）：确认触发词和职责边界不重叠。\n4. **外部参考调研（新建技能或重构核心机制时）**：检查本机已装官方/插件技能（含其 `references/gotchas.md`）并检索开源技能或成熟工程实践，详见第 7 节「编写流程」。仅做文案勘误或单条明确规则微调时可跳过。\n\n## 3. 编写原则（兼顾模型效率与人读体验）\n\n### 3.1 `description` 是触发的唯一入口\n\n启动时助手只加载每个技能的 `name` 和 `description`，正文要命中后才读。写 `description` 必须满足四条：\n\n- **第三人称、说用户意图**：写「按规范调整页面尺寸与字号」，不写「我可以帮你……」「你可以用我……」。\n- **包含做什么 + 何时用**：带上设计师真实会说的口语词（如「调字号」「resize」「整理命名」），哪怕用户不提技能名也能命中。\n- **必须带负向排除（不用于）**：相邻技能有关键词重叠时（例如「规范」「字号」「整理」），明确写出 `不用于：…`，防止多个技能同时误触发。\n- **简短精炼**：建议 80–250 字（硬上限 1024 字符），不要塞满泛词，也不用尖括号。\n\n### 3.2 渐进式披露与篇幅控制\n\n- **默认模型已经足够聪明**：只写本领域特有规则、项目约定和踩过的坑，不写常识废话。\n- **主文件 `SKILL.md` 保持精炼**：推荐 100–250 行（硬上限 500 行），宁短不注水；既省上下文，也方便设计师在看板二级页快速扫读和直接编辑。\n- **长内容拆到同目录附件，只链一层**：长对照表、模板、控件清单、校验脚本放同目录附件，由 `SKILL.md` 直接链接，不做多层嵌套引用。\n- **项目特例 vs 通用机制分界**：踩坑提炼出的**机制/通病**（如零宽/零高矢量缩放失效、固定框缩字号偏左上、装饰叠字不参与正文档）写进技能；**具体数值与单项目特例**（如某端字号档、某页展示字保留值）留给 `project/design-guide/`。\n\n### 3.3 自由度匹配任务脆弱程度\n\n- **易错、必须一致的步骤（低自由度）**：直接写死规则、计算口径或脚本模板（如「禁止整页 `rescale`」「必须遍历到底、在实例边界停」「字号必须吸附到规范离散档位」）。\n- **判断、表达类步骤（高自由度）**：只给原则和判断标准（如「按画面功能起名」「先具体夸再给可执行建议」），不写成僵硬菜谱，避免束缚强模型。\n\n### 3.4 先用真实任务跑，再补细则\n\n新技能第一版覆盖「核心流程 + 已知踩坑点」即可，状态标为 `测试中`。不要在第一版靠空想堆满边缘规则；拿真实稿件跑一两轮，把实际漏掉的卡点再补进技能。\n\n## 4. 统一 7 段骨架\n\n每个设计技能的 `SKILL.md` 按以下顺序组织（纯只读分析类技能可精简第 3、6 段的画布操作项，但保留边界、盘点、自检和产出格式）：\n\n```markdown\n---\nname: \u003c小写英文加短横线，≤64 字符，与目录名一致>\ndescription: \u003c第三人称：做什么 + 产出什么。当用户说「…」或处于…场景时使用。不用于：…>\n---\n\n# \u003c中文技能名>\n\n\u003c一两句话说明目标，以及「只做什么、明确不做什么」。>\n\n## 1. 触发与边界\n- 适用场景：…\n- 明确不做什么：…（列出容易越界到其他技能的动作，遇到时只记清单、不顺手改）\n\n## 2. 前置读取\n- 必读文件：`project/项目卡.md`、`规范与命名.md`、以及本技能需要的 `project/design-guide/\u003c文件>.md`\n- 依赖工具 / 官方技能：如 `figma-use`\n\n## 3. 安全与不动原则\n- 原稿保护：是否在副本页 / 新画板操作，哪些节点只读（如组件实例内部）\n- 批量确认：跨页或批量修改前必须列清单请用户确认\n\n## 4. 改前盘点与例外归类（只读）\n- 动手前必须先全量扫描目标范围，按角色把元素分类：\n  - 常规受控元素（按规范执行）\n  - 例外元素（如装饰/特效层、特大展示字、外部标注线、零宽/零高矢量）\n- **例外强制说明**：凡是判断不该按常规规则修改、选择跳过或特殊处理的元素，必须在汇报里列出「跳过清单与原因」，不能静默跳过。\n\n## 5. 分步执行与确认点\n- **分级决策（避免乱改或过度打断）**：可逆且判定不损使用体验的调整直接执行并写入变更表；跨页批量、不可逆、或判定可能影响核心体验的调整，先停下给出冲突说明与可选方案请用户拍板。\n- 涉及原子联动操作必须绑在一起写（例如改字号必须同步检查文本框对齐与容器溢出，不能只改字号）。\n\n## 6. 改后自检与自愈\n- 改完必须跑脚本规则校验（校验所有常规元素是否 100% 符合规范档位/约束，不靠用户肉眼复查）。\n- 发现偏移、裁切、溢出或漏改，先自动修复，再截图复核，确认无误后再交给用户。\n\n## 7. 产出与交接\n- 写回什么记录（如更新 `project/design-guide/进度.md` 或报告），并按 `AGENTS.md` 刷新右侧看板。\n- 汇报固定包含：画板链接、改了什么、跳过了哪些例外及原因、自检结果、待用户判断项。\n- 下游交接：若后面串联其他技能，明确交付的节点 ID 与已确认的例外清单。\n```\n\n## 5. 防冲突铁律（职责唯一归属）\n\n写新技能时，对照下表检查是否踩进别人的地盘：\n\n| 职责 | 唯一归属技能 | 其他技能遇到时怎么做 |\n|---|---|---|\n| 首次建档、接通 Figma、找文件与资产库 | `designer-onboarding` / `figma-connect` / `project-assets` | 发现前置缺失，先交给对应技能，不自己重做引导 |\n| 前期品类调研与竞品体验横向对比 | `design-research` | 只做外部竞品调研、冲突预警与横向精拆，不对照自家新旧策划案，不改 Figma 画稿 |\n| 接手现有产品，按岗位只读评估现状与优化顺序 | `product-review` | 评估当前产品本身；有具体取舍且用户同意才交给 `design-research`。规范验稿归 `design-lint`，不直接改稿 |\n| 搭建或补全规范库、建变量和控件卡 | `design-spec` | 不在业务改稿技能里擅自改写规范定义；发现规范缺口记入待确认 |\n| 按已有规范调页面尺寸、字号与布局适配 | `layout-adapt` | 只读取 `layout.md` 和 `foundations.md`，不擅自修改规范原文 |\n| 异常态缺口审计与极限数据基线差分压测 | `state-coverage` | 合并通用五态、游戏高频态与项目组件库专有变体态；绝不改原画板，数据压测临时副本跑完自动清理，不编造上线文案 |\n| 梳理新旧策划案变更、改动边界与待问策划红线 | `requirement-brief` | 只做需求对照与风险盘点，不改画稿，不把漏写当已删，不在红线未定时发散包装 |\n| 表现力与交互包装创意方案建议（前期概念、图文并茂） | `creative-packaging` | 只做已定流程的创意方向与交互包装推演，不改业务画稿，不对去留未定的红线模块发散包装 |\n| 批量整理图层语义化命名 | `naming-check` | 其他技能新建的图层按 `规范与命名.md` 起名，但不顺手重命名旧图层，只列清单提醒 |\n| 为 Figma 静态画板批量搭建交互原型连线与过渡动效 | `prototype-wire` | 只写原型 `reactions`、滚动与流程起点；低命名辨识度时提议串联 `naming-check`，不顺手改名或改样式 |\n| 辅助画布交互标注查漏、签字上墙与失效巡检 | `canvas-annotate` | 严禁脑补未确认规则；先三级寻源标注样式、签字确认后再在画板外 `标注/` 组上墙，不改业务画板本体 |\n| 汇总并归类 Figma 评论区的评审意见与待改清单 | `comment-summary` | 纯只读拉取与归类评论串，不修改画稿、不回复或关闭评论，不替代新旧策划对照 |\n| Figma 画板一键多语言翻译与译后爆框体检 | `figma-translate` | 默认右侧并排克隆副本，先查跨语种文字映射规范与术语表；不覆写原稿、不解绑实例、不擅自破规缩字号 |\n| 交付前规范体检与低风险卫生项确认后代修 | `design-lint` | 默认纯只读体检并豁免美术/标注层；不擅自改字号或重命名，高风险修复交接 `layout-adapt` / `naming-check` |\n| 主机 / 手柄焦点流与多端操作体检（纯只读） | `gamepad-nav-check` | 严格纯只读输出体检报告与给研发的焦点导航规则表，不改画稿、不在画布画覆盖层；上墙标注交接 `canvas-annotate`，原型补键交接 `prototype-wire` |\n| 切图与资产导出前体检、导出设置与程序文件名映射 | `asset-export-prep` | 先只读给清单；确认后只改目标节点的导出格式、倍率、后缀。程序文件名只做映射，不改图层名或外观，不代替引擎打图集 |\n| 按目标读者生成分角色交付说明书（视觉 / 动效 / 重构与研发 AI） | `handoff-doc` | 只留当前生效真相、只写画布看不出来的状态与边界，不脑补规则、不修改画稿、不在画布拉红线 |\n| 用专业术语总结已完成的设计贡献并校准成效归因 | `design-value-summary` | 基于已有材料写自评、复盘与作品集；现状诊断归 `product-review`，实施说明归 `handoff-doc`，评论待办归 `comment-summary` |\n| 编写或重构本包体技能 | `skill-authoring` | 不在其他技能里顺手改写 `SKILL.md` |\n\n## 6. 多技能协作协议\n\n当用户一句话需要串联 2 个以上技能时（例如「把这页适配到 4K、按规范调字号，再整理命名」），所有技能都遵守同一套协作约定：\n\n1. **固定流水线顺序**（不可颠倒）：\n   `定位文件/盘点` → `改画布尺寸与结构` → `改样式与控件细节` → `整理图层命名` → `验稿 / 输出文档`\n2. **合并开场确认**：串联多个技能前，先向用户列出「本次打算按什么顺序跑哪几个技能、每个技能动什么范围」，经用户点头后再执行，避免每切一个技能就反复打断。\n3. **共享盘点与例外清单**：上游技能已经扫过的页面结构、节点 ID 和「例外跳过清单」直接传给下游技能，下游不再重复扫描、不重复向用户问同一个问题。\n4. **单向交接**：上游结束时明确交付「目标画板节点 ID + 已改内容 + 例外清单」，下游只在该画板上接着做。\n\n## 7. 编写流程与 5 关验收\n\n### 编写流程\n\n1. **先聊清楚再写**：确认 4 件事——要解决什么痛点（尤其刚踩过的坑）、输入和产出是什么、哪些情况算例外、会不会和其他技能串联。\n2. **查外部开源技能与工程参考**（新建技能或重构核心机制时执行；纯文案勘误或单条明确规则微调可跳过）：\n   - **先查本机官方/插件技能**：读对应领域官方技能及其避坑文档（如官方 Figma 插件技能的 `references/gotchas.md`），先摸清底层 API 限制与推荐写法。\n   - **再查开源技能与工程实践**：检索社区技能与开源仓库（如 Figma Community Skills、主流开源 Agent Skills 仓库）及同类工程校验范式（如几何门禁、并排视觉验收）。\n   - **拆借而不照搬**：只提取可复用的机制（盘点维度、执行顺序、API 防呆、校验结构），**不照搬整段提示词，不硬套异构场景规则**（例如把网页流式断点重排套进游戏/固定构图界面）。\n3. **先给骨架方案**：在对话里先讲清边界、关键卡点和自检项；若做了外部参考调研，用一张对照表标明 `参考来源 | 借用机制 | 明确不搬的部分`，用户点头后再落盘写文件。\n   - **合并提速**：若前文对话已充分暴露痛点与上下文，第 1–3 步可合并——直接给出带参考取舍的骨架方案，只把尚未拍板的 1–3 个关键决策做成选择题，确认一次即落盘。\n4. **写文件并完成 4 处登记**：\n   - 写入 `.cursor/skills/\u003cskill-id>/SKILL.md`（主文件精炼，长表与脚本放同目录一层附件）。\n   - 在 `AGENTS.md`「任务路由」登记一行，状态标「测试中」。\n   - 在本文件第 5 节「防冲突铁律」表同步补充或更新该技能的职责归属。\n   - 在 `project/_dashboard-server.py` 的 `friendly_names` 和 `order` 中补入中文显示名与排序，并刷新右侧看板（若修改了 `_dashboard-server.py` 且旧服务在运行，排序变更需重启本地服务后生效）。\n\n### 5 关验收清单（交稿前逐条自查）\n\n- [ ] **触发精准**：在对话里用 6–8 句真实说法自测 `description`（一半该触发、含不点名的口语表达；一半近义但不该触发，验证不会抢相邻技能的活），不另建冗余测试文件。重构旧技能时，额外核对原有常用触发词未被改丢、同目录附件链接未断链。\n- [ ] **边界清晰**：写明了「明确不做什么」，没有和已有技能抢职责。\n- [ ] **通用化与篇幅**：引入的外部开源机制已转写为本包体通用规则，未照搬异构场景规则、未硬编码具体项目数值；主文件控制在 250 行以内（绝不超 500 行），附件只链一层。\n- [ ] **闭环防返工**：改画布类技能同时具备「改前全量盘点 + 例外说明原因 + 改后规则自检与排版自愈 + 截图核对」。\n- [ ] **人机都好读**：用词遵守 `规范与命名.md`，自由度与任务匹配；在看板二级页里扫一遍就能看懂。\n","hasHistory":false,"versionCount":1,"clientLimits":[]},{"id":"project-assets","name":"识别项目资产与找文件","description":"识别项目资产与定位目标画板：按当前任务在 Figma 项目或文件夹里找目标文件，读取工作文件已关联的资产库写入项目卡；当用户只发了 Figma 画布截图未给节点链接时，在已有工作文件内按截图指纹只读寻页定位。当用户发来 Figma 项目或文件夹链接、项目卡「资产库」为空、提到具体需求但未给文件链接、只发了画布截图未给链接，或说「识别项目资产」「找一下规范文件」时使用。不用于：搭建组件库或直接修改画布内容。","path":".cursor/skills/project-assets/SKILL.md","triggerPrompt":"为该项目执行「识别项目资产与找文件」skill","content":"---\nname: project-assets\ndescription: 识别项目资产与定位目标画板：按当前任务在 Figma 项目或文件夹里找目标文件，读取工作文件已关联的资产库写入项目卡；当用户只发了 Figma 画布截图未给节点链接时，在已有工作文件内按截图指纹只读寻页定位。当用户发来 Figma 项目或文件夹链接、项目卡「资产库」为空、提到具体需求但未给文件链接、只发了画布截图未给链接，或说「识别项目资产」「找一下规范文件」时使用。不用于：搭建组件库或直接修改画布内容。\n---\n\n# 识别项目资产\n\n目标：用户给什么链接都能往下走。项目或文件夹链接，就在里面找规范类文件；单个文件链接，就读它关联的库。全部结果写进 `project/项目卡.md`。\n\n## 1. 判断链接类型\n\n| 链接形式 | 类型 | 走哪一步 |\n|---|---|---|\n| `figma.com/files/\u003c团队>/project/\u003cid>` 或 `.../folder/\u003cid>` | 项目或文件夹 | 第 2 步 |\n| `figma.com/design/\u003cfileKey>/...` | 单个设计文件 | 第 4 步 |\n| `figma.com/design/\u003cfileKey>/branch/\u003cbranchKey>/...` | 分支 | 用 `branchKey` 当 fileKey，第 4 步 |\n| `figma.com/board/...`、`/slides/...` | FigJam、Slides | 记为参考资料，请用户另给一个设计文件 |\n\n## 2. 列出项目里的文件\n\nFigma 官方工具不能列出项目里的文件，用 Cursor 内置浏览器打开链接读取文件列表：\n\n1. `browser_navigate` 打开链接，不传 `position`，在后台读取。\n2. 跳到登录页时，用 `browser_navigate` 带 `position: \"side\"` 再打开一次，让登录页显示在 Cursor 右侧侧栏，用户不用自己找标签页。然后只请用户做一件事：在右侧侧栏里登录 Figma，登录后回复「好了」。登录状态会保留，之后不用再登。\n3. 用户回复后，在同一个标签里重新打开项目链接，确认已经能看到文件列表。仍是登录页时，请用户检查侧栏里是否登录成功。\n4. 用 `browser_snapshot` 读出每个文件的名称和链接。文件多时滚动读完。\n\n浏览器打不开，或用户不想登录：请用户直接贴规范文件的链接，跳到第 4 步。\n\n## 3. 按当前任务找文件\n\n先确定这次要找什么，再按文件名初筛。\n\n**做需求时**，从本对话里提取需求关键词：需求名、活动名、功能名、版本号，例如「新春活动」「春节」「2027 春节」「CNY」「v1.3」。中英文、简称都算。名字命中的文件列为需求候选，按最近修改排序。命中多个时全部列出，请用户确认是哪一个；一个都没命中时，列出最近修改的几个文件请用户指认。\n\n**搭规范或首次建档时**，命中以下词的列为规范候选：规范、Spec、Guide、Design System、组件、控件、Component、Library、库、Token、样式、模板、Template、图标、Icon。\n\n做需求时也顺带列出规范候选，改稿要用到。\n\n再对每个候选调用 `get_metadata`（不传 nodeId，只读页面列表）确认：\n\n- 页面名里有 Foundations、颜色、字号、组件、控件、规范等内容：确认为规范或控件库。\n- 只有业务界面页面：不算规范文件，但可以作为工作文件候选。\n\n一次最多确认 8 个候选，按最近修改排序优先。名字看不出用途、又没有候选时，列出全部文件名请用户指认，不逐个打开。\n\n把结果按用途分组给用户确认。搭规范时：\n\n> 在「示例项目」项目里找到 3 个规范类文件：「1.3 示例项目 Web 端规范」（控件库）、「示例项目-视觉规范 3.0」（颜色和字号）、「项目基础规范」（项目规范）。你正在做的是哪个文件？\n\n做需求时：\n\n> 和「新春活动」名字贴合的有 2 个文件：「2027 新春活动-主会场」和「新春活动-弹窗合集」，这次改哪个？改稿时我会沿用「1.3 示例项目 Web 端规范」里的控件。\n\n用户指认的设计文件记为「工作文件」，其余按用途记入项目卡「Figma 链接」表。\n\n## 4. 读取工作文件关联的库\n\n调用 `create_session`，再调用 `get_libraries`：\n\n- `libraries_added_to_file` 全部记录。\n- `libraries_available_to_add` 不记录，用户点名某个库时再翻页查找。\n\n对已关联的库调用一次 `search_design_system`，用 `includeLibraryKeys` 限定范围，批量查询按钮、输入框、弹窗、颜色、间距、文字样式，据此判断每个库的用途。查不到的如实记录「未找到」。\n\n## 5. 写入项目卡\n\n- 「Figma 链接」表：项目链接、工作文件、各规范文件，各一行。\n- 「资产库」表：库名、类型、用途判断、libraryKey。\n- 项目名称取项目或工作文件名。\n\n用两三句话告诉用户找到了什么，请用户补充或纠正。确认后把项目卡状态改成「就绪」。\n\n## 6. 无链接时按截图在文件内寻页（只读）\n\n当用户只发了 Figma 画布截图、未给节点链接，且项目卡已有「工作文件」时执行；严禁凭低清全景截图猜测文字或推演规则。\n\n1. **提取 3 类截图指纹**\n   - **标题词**：页眉、顶层画板/Section 标题、分区标识（如「废弃」「优化」「交互三稿」）。\n   - **核心词根**：去掉版本号、稿次与岗位后缀后的业务词（如从「推理-交互三稿」提取「推理」），防止轻微改名导致漏查。\n   - **空间特征**：画板排布方向（左右并排 / 上下分组）、相对位置与粗略长宽比，用于防撞名验真。\n\n2. **由轻到重只读浅扫（防超时）**\n   - **L1 扫页面名**：对项目卡里的工作文件调用 `create_session` + `get_metadata`（不传 `nodeId`）拿全部 page 名，优先筛选命中核心词根的页面。\n   - **L2 浅扫顶层容器**：用只读 `use_figma` 仅读取目标页的 `page.children`（顶层 Section / Frame 的 `name`、`type`、`x`、`y`、`width`、`height`）及 Section 第一层直接子级的 `name`，**禁止对整页调用 `findAll()` 递归深扫**。若 L1 页面名均未命中，再对全文件各页顶层执行同一浅扫。\n   - **L3 空间验真**：同一页命中多个标题词时，核对它们的 `x / y` 相对位置是否与截图排布一致（如左旧右新、下方紧跟分区）。\n\n3. **按置信度分流**\n   - **高置信度（唯一锁定）**：同一页命中 ≥2 个标题词且空间排布与截图一致 → 直接读取节点正文交给下游任务，并在回复中附上定位到的 **页面名 + 节点链接**，方便用户一眼核对。\n   - **中置信度（多候选 / 单词弱匹配）**：多个页面命中，或仅 1 个词根弱匹配 → 不猜，按「页面名 · 顶层画板名 · 链接」列出候选（最多 5 个）请用户确认。\n   - **低置信度（未命中）**：若项目卡另记了其他文件，仅顺手扫其 L1 页面名；仍未命中则立刻熔断，汇报已扫描的文件、页面范围与检索词，请用户直接贴目标节点链接（`Cmd/Ctrl + L`）或发局部高清图。\n\n","hasHistory":false,"versionCount":1,"clientLimits":[]},{"id":"figma-connect","name":"接通 Figma（Cursor / Codex）","description":"在 Figma 客户端名单内的客户端（Cursor、Codex）中接通 Figma 官方远程 MCP，获得 use_figma 改画布能力。当当前客户端是 Cursor 或 Codex、对话中没有 use_figma 工具、用户说「接通 Figma」「连 Figma」「Figma 改不了画布」，或 Figma 工具报授权错误时使用。不用于：WorkBuddy 等不在名单内的客户端（改用 figma-bridge-connect），以及已经接通后的读稿、找文件或改稿任务。","path":".cursor/skills/figma-connect/SKILL.md","triggerPrompt":"为该项目执行「接通 Figma（Cursor / Codex）」skill","content":"---\nname: figma-connect\ndescription: 在 Figma 客户端名单内的客户端（Cursor、Codex）中接通 Figma 官方远程 MCP，获得 use_figma 改画布能力。当当前客户端是 Cursor 或 Codex、对话中没有 use_figma 工具、用户说「接通 Figma」「连 Figma」「Figma 改不了画布」，或 Figma 工具报授权错误时使用。不用于：WorkBuddy 等不在名单内的客户端（改用 figma-bridge-connect），以及已经接通后的读稿、找文件或改稿任务。\n---\n\n# 接通 Figma（白名单客户端）\n\n改画布需要 Figma 官方远程服务 `https://mcp.figma.com/mcp`，并且客户端要在 Figma 的客户端名单里。Cursor、Codex 在名单内。WorkBuddy 不在名单内，填同一地址也会在授权时被拒绝，WorkBuddy 改用 `figma-bridge-connect`（本地画布桥）。两条通道的工具对照见 `../_figma-channel/通道对照.md`。\n\n## 判断\n\n当前对话里能调用 `use_figma`，并且有 `get_screenshot`、`create_session` 等官方工具：已接通。把项目卡「客户端」写成当前客户端（已有值就追加），状态改成「已接通 Figma」，返回 `AGENTS.md`。\n\n只能调用 `get_screenshot`、`get_design_context` 等读取工具，没有 `use_figma`：连的是 Figma 桌面端或个人令牌，只能看稿。按下方步骤改接官方远程服务。\n\n完全没有 Figma 工具：按下方步骤安装。\n\n当前客户端是 WorkBuddy：停止本技能，加载 `figma-bridge-connect`。\n\n## 步骤 · Cursor\n\n开始引导前，确保右侧预览栏已打开并刷新项目看板（`http://127.0.0.1:8733/?client=cursor`），看板里会同步高亮「接通 Figma」图文步骤和一键复制指令，配合对话一步步引导。\n\n一次只给一步，用户回复后再给下一步。\n\n1. 请用户在 Cursor 对话框输入 `/add-plugin figma` 并发送，在弹窗里点确认。官方插件自带连接配置和 Figma 的改稿技能。\n   - 插件装不上时：本包体的 `.cursor/mcp.json` 已经写好官方地址，可以跳过这一步。\n2. 请用户打开 Cursor Settings → Tools & MCP，在 Figma 旁边点 Connect，浏览器弹出后点 Allow access。登录必须本人完成，用要改的文件有编辑权限的账号。\n3. 请用户回到这个对话，发送「好了」。\n\n## 步骤 · Codex\n\n看板地址用 `http://127.0.0.1:8733/?client=codex`。一次只给一步。\n\n1. 请用户在终端运行 `codex mcp add figma --url https://mcp.figma.com/mcp`（也可以在 Codex 应用的插件列表里安装 Figma）。\n2. 请用户运行 `codex mcp login figma`，浏览器弹出后点 Allow access，用对稿件有编辑权限的账号。\n3. 请用户重开 Codex 会话，回到这个对话发送「好了」。\n\n## 排查\n\n用户说好了，但工具仍不可用时，依次排查：\n\n- Cursor：Tools & MCP 里 Figma 的开关是否打开。Codex：`codex mcp list` 里是否有 figma。\n- 是否同时存在桌面端服务 `127.0.0.1:3845`。存在时请用户关掉它，否则远程端独有的改画布工具可能不出现。\n- Cursor：命令面板执行 Clear All MCP Tokens，再 Connect 一次。Codex：重新执行 `codex mcp login figma`。\n- 重启客户端后在本对话发「继续」。\n\n## 禁止\n\n- 不向用户索要个人访问令牌，也不把令牌写进任何文件。\n- 不修改用户级配置 `~/.cursor/mcp.json`、`~/.codex/config.toml`；只引导用户自己操作。\n","hasHistory":false,"versionCount":1,"clientLimits":[{"level":"only","label":"仅 Cursor / Codex","detail":"这是官方连接方式。WorkBuddy 请用「接通画布桥」。"}]},{"id":"figma-bridge-connect","name":"接通画布桥（WorkBuddy）","description":"在 WorkBuddy 等不在 Figma 客户端名单里的客户端中，接通本包体自带的「33号画布桥」，获得读写 Figma 画布的 use_figma 能力，并负责首次须知与画布桥问题速查。当当前客户端是 WorkBuddy 且对话里没有 figma-bridge 工具、用户说「接通 Figma」「WorkBuddy 连 Figma」「画布桥连不上」「为什么一直显示 Running」「评论怎么读不到」「再讲一遍须知」，或画布桥工具报错（含「速查 WB-xx」「插件未连接」「中继离线」「版本不一致」「命令超时」）时使用。不用于：Cursor、Codex 等白名单客户端（改用 figma-connect），以及接通后正常的读稿、找文件或改稿任务。","path":".cursor/skills/figma-bridge-connect/SKILL.md","triggerPrompt":"为该项目执行「接通画布桥（WorkBuddy）」skill","content":"---\nname: figma-bridge-connect\ndescription: 在 WorkBuddy 等不在 Figma 客户端名单里的客户端中，接通本包体自带的「33号画布桥」，获得读写 Figma 画布的 use_figma 能力，并负责首次须知与画布桥问题速查。当当前客户端是 WorkBuddy 且对话里没有 figma-bridge 工具、用户说「接通 Figma」「WorkBuddy 连 Figma」「画布桥连不上」「为什么一直显示 Running」「评论怎么读不到」「再讲一遍须知」，或画布桥工具报错（含「速查 WB-xx」「插件未连接」「中继离线」「版本不一致」「命令超时」）时使用。不用于：Cursor、Codex 等白名单客户端（改用 figma-connect），以及接通后正常的读稿、找文件或改稿任务。\n---\n\n# 接通画布桥（WorkBuddy）\n\nWorkBuddy 不在 Figma 官方远程 MCP 的客户端名单里，连 `https://mcp.figma.com/mcp` 在授权时会被拒绝。这和用什么模型无关。本包体改走 Figma 官方开放的 Plugin API：\n\n```\nWorkBuddy ⇄ figma-bridge 连接器（本机）⇄ 中继 127.0.0.1:9741 ⇄ Figma 桌面端「33号画布桥」插件\n```\n\n画布桥提供和官方同名的 `use_figma`（含 `$fig` 兼容层），技能里的脚本基本能原样跑。工具对照和边界见 `../_figma-channel/通道对照.md`。\n\n同目录附件 **`WorkBuddy须知与速查.md`**：第 1 节是讲给设计师的首次须知，第 2 节是按编号 `WB-xx` 定位问题的速查表。\n\n## 判断（按顺序，命中即停）\n\n0. 用户在问画布桥相关的疑问，或报错里带 `速查 WB-xx`：读附件第 2 节，按编号或关键词定位后直接处理，不要从头走接通流程。\n1. 对话里有 `mcp__figma-bridge__use_figma`：调 `list_files`。\n   - 有 `alive: true` 的会话，且 `pluginVersion` 和 `serverVersion` 一致：再调一次 `ping` 确认文件名。已接通：\n     - 项目卡「客户端」缺 WorkBuddy 就追加。**状态已是「就绪」时不要改动**（`AGENTS.md` 规定就绪项目换客户端只接通通道、不改状态）。只有状态还停在「未开始」或「已建档」时，才按引导流程推进。\n     - `project/.assistant-prefs.json` 里 `workbuddyGuideShown` 不是 `true` 时：按附件第 1 节把首次须知讲给用户，讲完写成 `true`。\n     - 刷新看板，返回 `AGENTS.md`。\n   - 有会话但版本不一致：见速查 WB-04。\n   - 没有会话：从第 4 步开始，请用户在目标文件里运行插件。\n2. 对话里只有 `figma-bridge` 的其他工具、没有 `use_figma`：连接器还指向旧路径或旧版本。从第 1 步开始。\n3. 完全没有 `figma-bridge` 工具：从第 1 步开始。\n\n## 步骤\n\n开始前先在预览面板打开或刷新项目看板 `http://127.0.0.1:8733/?client=workbuddy`，看板第 2 步会显示 WorkBuddy 版图文步骤。一次只给一步，用户回复后再给下一步。\n\n1. 请用户双击工程根目录的 **`接通 WorkBuddy`**（Mac 是 `.command`，Windows 是 `.cmd`，按项目卡「电脑系统」只说一个）。第一次双击被系统拦下按 `designer-onboarding` 第 5 节处理。脚本会自动做这些事：\n   - 找到 Node（优先用 WorkBuddy 自带的）。\n   - 停掉占着 9741 端口的旧中继。\n   - 把 `figma-bridge` 写进 `~/.workbuddy/mcp.json`（Windows 是 `%USERPROFILE%\\.workbuddy\\mcp.json`）：只改这一项，写之前自动备份。\n   - 本机没有 Python 时，窗口里会先问要不要装便携版（约 20 MB，装在用户目录），答 `y` 即可。\n   - 打开插件目录，并把插件清单路径复制到剪贴板。\n\n   当前会话能执行命令时，也可以由助手代跑，再把输出结果转述给用户：Mac `bash tools/runtime/py.sh tools/scripts/connect_workbuddy.py --no-open`，Windows `tools\\runtime\\py.cmd tools\\scripts\\connect_workbuddy.py --no-open`。退出码 3 表示没有 Python，按 `AGENTS.md`「运行环境与脚本入口」征得同意后再装（速查 RT-01）。\n2. 请用户在 WorkBuddy 里点「信任」：左下角「+」→ **Connectors** → 右下角 **Manage connectors** → 面板右上角 **Custom connectors** → `figma-bridge` → **信任 / Trust**。然后**完全退出并重开 WorkBuddy**。新的连接器配置要重启客户端才会读取，只新开会话不够。\n3. 安装插件（每台电脑只需一次），先问用户公司是否已经发布了组织版插件：\n   - **已发布组织版**：在 Figma 桌面端按 `⇧I` / `Shift+I` 打开 **Resources → Plugins → 搜索「33号画布桥」**，在组织（Organization）分类里找到后直接运行，不需要导入。发布方法见 `tools/figma-bridge/组织版插件发布.md`。\n   - **没有组织版**：**Plugins → Development → Import plugin from manifest…**，在文件框粘贴路径（已在剪贴板；Mac 先按 `⌘⇧G` 再粘贴，Windows 直接在文件名框 `Ctrl+V` 回车），选中 `tools/figma-bridge/plugin/manifest.json`。\n4. 请用户打开要改的文件，按 **`⌘⌥P`** / **`Ctrl+Alt+P`**（或 `⌘/` / `Ctrl+/` 搜「33号画布桥」）运行插件。看到「33 号画布桥已连接：\u003c文件名>」就成功了。\n   - 以后打开同一个文件，直接点右侧属性栏的「重新连接画布桥」即可（先点一下空白画布才会显示）。\n   - 认准「33号画布桥（无白名单agent改稿用）」，见速查 WB-06。\n   - 顶部常驻的「Running … + Cancel」是正常现象，见速查 WB-05。\n5. 请用户回到对话发「好了」，再按上方「判断」自检一遍。\n\n## 排查\n\n按附件第 2 节的编号定位。没有对应编号的新问题，按「中继 → 插件 → 文件 → 脚本」的顺序排查，解决后把它补进速查表。\n\n## 安全边界\n\n- 中继只监听本机 `127.0.0.1`，并拒绝来自浏览器网页的连接。不要改成对局域网开放。\n- `use_figma` 能执行任意 Plugin API 脚本。动正式稿之前，按 `AGENTS.md`「所有改稿任务都要遵守」先列清单、经确认再写；写之前先 `ping` 核对文件名。\n- 不向用户索要 Figma 个人访问令牌，也不把任何令牌写进文件。\n","hasHistory":false,"versionCount":1,"clientLimits":[{"level":"only","label":"仅 WorkBuddy","detail":"WorkBuddy 通过插件连接。Cursor / Codex 请用「接通 Figma」。"}]},{"id":"designer-onboarding","name":"首次引导与建档","description":"初次收到本包的项目看板、文件夹或试用包时，回应并打开免安装预览；用户要开始项目时，再了解岗位、阶段和 Figma 链接。项目卡为「未开始」，或用户说「你好」「开始」「初始化」「建档」时也适用。不用于已建档后的日常改稿。","path":".cursor/skills/designer-onboarding/SKILL.md","triggerPrompt":"为该项目执行「首次引导与建档」skill","content":"---\nname: designer-onboarding\ndescription: 初次收到本包的项目看板、文件夹或试用包时，回应并打开免安装预览；用户要开始项目时，再了解岗位、阶段和 Figma 链接。项目卡为「未开始」，或用户说「你好」「开始」「初始化」「建档」时也适用。不用于已建档后的日常改稿。\n---\n\n# 首次引导\n\n目标：一轮问答把 `project/项目卡.md` 填到「已建档」。用户只需要点两个选项、贴一个链接。\n\n## 1. 先打招呼\n\n收到第一条消息后，第一句话就是招呼，不要先说“我先看看文件”“我先读取配置”之类的过程话。不查、不问用户叫什么，不用任何名字称呼对方。\n\n> 你好，我是 33 号设计师助手。看板里可以按任务浏览技能。你现在想先做哪件设计工作？\n\n附件本身就是开始信号，不再要求用户发「你好」。有具体需求时直接回应，沿用附件里的线索。只想逛一逛时停在预览，不催建档。\n\n## 2. 安静地做准备\n\n打完招呼再做这些，过程不向用户播报：\n\n- 同一轮先按根目录 `AGENTS.md`「收到包体附件」打开附件里的静态看板。单个 HTML 已含本版全部技能正文；文件夹或 zip 可访问时定位其中的看板。不要求先切换工作区、安装 Python 或接通 Figma。\n- 用户决定开始项目且需要写文件时，再确认能访问可写的完整包体；能定位或切换就代办，否则只引导打开包体文件夹，保留已经给的信息。不能向独立 HTML 的嵌入快照写回项目卡。\n- 判断当前客户端：Cursor、Codex 还是 WorkBuddy（看自己所在的客户端与可用工具，例如 WorkBuddy 有 `present_files`，Cursor 有 `browser_navigate`）。结果写进项目卡「客户端」。它决定第 2 步走哪条接通通道，见 `../_figma-channel/通道对照.md`。\n- 判断电脑系统：命令行能跑 `uname` 且输出 `Darwin` 就是 Mac；Windows 下 `%OS%` 为 `Windows_NT`。结果写进项目卡「电脑系统」。之后让用户双击的入口按它给（Mac `.command`，Windows `.cmd`），快捷键按它写（`⌘` / `Ctrl`）。\n- 读取系统语言：macOS 用 `defaults read -g AppleLanguages`；Windows 用 `powershell -NoProfile -Command \"(Get-WinUserLanguageList).LanguageTag\"`。列表里有任何一项以 `zh` 开头，或命令读不到，就用简体中文；完全没有中文时，从下一句话起改用列表第一项的语言。结果写进项目卡「语言」。\n- 已打开静态看板就不重复打开。需要实时资料或在看板保存时才按根目录流程启用本地服务；用户不安装也可继续看完整技能、在对话里讨论。\n\n## 3. 用户决定开始项目后，一轮问清\n\n跳过用户已经给过的信息。仅发来包体想先了解时，不在首轮索要岗位、阶段或链接。开始建档时：\n\n1. 用当前客户端的提问工具（Cursor 是 AskQuestion，WorkBuddy 是 AskUserQuestion；没有提问工具就在文字里列选项）问两个单选题：\n   - 岗位：交互 / 视觉 / 动效 / 重构\n   - 项目阶段：立项 / 搭规范 / 量产 / 迭代维护\n2. 在文字里索要 Figma 链接：\n\n> 选完之后，再贴一个 Figma 链接：项目、文件夹或单个文件都行（右键 → Copy link）。贴项目链接的话，我会在里面找出规范文件和控件库。\n\n不单独问项目名称和平台。项目名称取 Figma 文件名；平台从文件内容判断，判断不出就空着。\n\n## 4. 写入并收尾\n\n- 岗位、阶段、客户端、电脑系统写进项目卡（电脑系统是推断的，表格里注明「推断」）。用户在「其他」里写的内容照原话记录。\n- 链接写进「Figma 链接」表。单个文件链接记为「工作文件」；项目或文件夹链接记为「项目」，里面的文件交给 `project-assets` 去找，这里不追问用户挑文件。\n- 状态改成「已建档」。已有实时看板就刷新；只有静态看板时保留技能预览，用表格展示已写入的资料，不为记录这一步强制要求安装环境。\n\n用一句话确认，然后直接进入 `AGENTS.md` 的下一步（通常是接通 Figma：Cursor / Codex 走 `figma-connect`，WorkBuddy 走 `figma-bridge-connect`），不要等用户再发消息：\n\n> 记下了：交互，正在搭规范，工作文件是「1.3 示例项目 Web 端」。接下来接通 Figma。\n\n用户还没贴链接时，不催第二次；先进入接通 Figma，接通后再要链接。\n\n## 5. 用户双击入口时被系统拦下\n\n设计师第一次双击包里的 `.command` / `.cmd` 时，系统可能拦一下，这是下载文件的正常保护，不是包有问题：\n\n| 系统 | 现象 | 怎么过 |\n|---|---|---|\n| Mac | 「无法打开，因为来自身份不明的开发者」或「Apple 无法检查其是否包含恶意软件」 | 在文件上**右键 → 打开 → 打开**，之后双击就不再拦。仍不行：系统设置 → 隐私与安全性 → 页面底部点「仍要打开」 |\n| Windows | 蓝色框「Windows 已保护你的电脑」 | 点「**更多信息**」→「**仍要运行**」 |\n| Windows | 双击后黑框一闪就没 | 多半是 zip 没解压就直接在压缩包里双击了。请先「全部解压缩」到一个固定文件夹再用 |\n\n能执行命令时，Mac 也可以由助手代为解除整个文件夹的下载标记：`xattr -dr com.apple.quarantine \u003c包体文件夹>`（先告诉用户要做什么）。\n\n","hasHistory":false,"versionCount":1,"clientLimits":[]}]}</script>
+  <script>
+    (function () {
+      const state = {
+        live: false,
+        updatedAt: "",
+        activeProjectId: "default",
+        projects: [],
+        skills: [],
+        skillGroup: "全部",
+        activeSkillId: null,
+        saveTimer: null,
+        memSaveTimer: null,
+        memories: [],
+        memoryFilter: "all",
+        activeMemoryId: null,
+        prefs: { encouragerMode: false },
+        versions: { version: "", bridgeVersion: "" },
+        historyVersions: [],
+        selectedVersionKey: null
+      };
+
+      const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const clean = (s) => esc(String(s || "").replace(/`/g, ""));
+
+      const badgeClass = (status) => {
+        if (["就绪", "可用", "已生成"].includes(status)) return "badge-green";
+        if (["测试中", "待确认", "进行中"].includes(status)) return "badge-amber";
+        return "badge-gray";
+      };
+
+      // 技能在各客户端的可用情况（来自 /api/state 的 clientLimits）
+      const limitBadgeClass = (level) => (level === "unavailable" ? "badge-accent" : level === "limited" ? "badge-amber" : "badge-gray");
+      const skillGroups = {
+        "项目辅助": ["designer-onboarding", "figma-connect", "figma-bridge-connect", "project-assets", "skill-authoring"],
+        "调研与需求": ["design-research", "product-review", "requirement-brief"],
+        "设计规范": ["design-spec", "layout-adapt", "naming-check"],
+        "设计制作": ["creative-packaging", "prototype-wire", "canvas-annotate", "figma-translate"],
+        "验收与交付": ["state-coverage", "design-lint", "gamepad-nav-check", "asset-export-prep", "comment-summary", "handoff-doc", "design-value-summary"]
+      };
+      const groupBySkill = new Map(Object.entries(skillGroups).flatMap(([group, ids]) => ids.map(id => [id, group])));
+      const groupFor = id => groupBySkill.get(id) || "其他";
+      const filterBar = document.getElementById("skillFilters");
+      const applySkillFilter = () => {
+        filterBar.querySelectorAll("button").forEach(btn => btn.setAttribute("aria-pressed", String(btn.dataset.group === state.skillGroup)));
+        skillList.querySelectorAll(".skill-row").forEach(row => {
+          row.hidden = state.skillGroup !== "全部" && groupFor(row.dataset.sid) !== state.skillGroup;
+        });
+      };
+      const renderSkillFilters = () => {
+        const counts = new Map([["全部", state.skills.length], ...Object.keys(skillGroups).map(group => [group, 0])]);
+        state.skills.forEach(({id}) => {
+          const group = groupFor(id);
+          counts.set(group, (counts.get(group) || 0) + 1);
+        });
+        if (!counts.get(state.skillGroup)) state.skillGroup = "全部";
+        filterBar.innerHTML = [...counts].filter(([group, n]) => group === "全部" || n).map(([group, n]) =>
+          `<button type="button" class="skill-filter-btn" aria-controls="skillList" data-group="${group}">${group}<span class="filter-count">${n}</span></button>`
+        ).join("");
+        applySkillFilter();
+      };
+      filterBar.addEventListener("click", (e) => {
+        const btn = e.target.closest(".skill-filter-btn");
+        if (!btn) return;
+        state.skillGroup = btn.dataset.group;
+        applySkillFilter();
+      });
+      const limitBadges = (s) => (s.clientLimits || [])
+        .map((l, i) => {
+          const tipId = `limit-${esc(s.id)}-${i}`;
+          return `<span class="limit-help">
+            <button type="button" class="badge limit-trigger ${limitBadgeClass(l.level)}" aria-describedby="${tipId}">${esc(l.label)}<span aria-hidden="true">ⓘ</span></button>
+            <span class="limit-tip" role="tooltip" id="${tipId}">${esc(l.detail)}</span>
+          </span>`;
+        })
+        .join("");
+
+      let toastTimer;
+      const showToast = (msg) => {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+      };
+
+      const copyText = (text) => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast("已复制调用话术，可直接粘贴到对话框"));
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast("已复制调用话术，可直接粘贴到对话框");
+        }
+      };
+
+      const getActiveProject = () => state.projects.find((p) => p.id === state.activeProjectId) || state.projects[0];
+
+      // ---- 初始化第 2 步：按客户端分两条通道（白名单走官方远程 MCP，WorkBuddy 走本地画布桥） ----
+      const SETUP_CLIENTS = [
+        { id: "cursor", label: "Cursor", note: "Cursor 在 Figma 客户端名单内，直接连官方远程 MCP。" },
+        { id: "codex", label: "Codex", note: "Codex 在 Figma 客户端名单内，直接连官方远程 MCP。" },
+        { id: "workbuddy", label: "WorkBuddy", note: "WorkBuddy 不在 Figma 客户端名单内，改走本包体自带的本地画布桥（Figma 官方 Plugin API，免费）。" },
+      ];
+
+      const resolveSetupClient = (proj) => {
+        const ids = SETUP_CLIENTS.map((c) => c.id);
+        const fromUrl = (new URLSearchParams(location.search).get("client") || "").toLowerCase();
+        if (ids.includes(fromUrl)) return fromUrl;
+        if (ids.includes(state.setupClient)) return state.setupClient;
+        try {
+          const saved = localStorage.getItem("designer33.setupClient");
+          if (ids.includes(saved)) return saved;
+        } catch (_) {}
+        const fromCard = ((proj && proj.info && proj.info.client) || "").toLowerCase();
+        const hit = ids.find((id) => fromCard.includes(id));
+        return hit || "cursor";
+      };
+
+      const cmdRow = (cmd, label = "复制指令") => `
+        <div class="setup-cmd-row">
+          <span class="setup-cmd">${esc(cmd)}</span>
+          <button class="btn" data-copy="${esc(cmd)}">${label}</button>
+        </div>`;
+
+      const renderSetupClientSteps = (client) => {
+        if (client === "codex") {
+          return `
+            <ol class="setup-sublist">
+              <li>在终端运行下方指令，登记 Figma 官方远程 MCP（也可以在 Codex 应用的插件列表里装 Figma）：</li>
+            </ol>
+            ${cmdRow("codex mcp add figma --url https://mcp.figma.com/mcp")}
+            <ol class="setup-sublist" start="2">
+              <li>运行下方指令，浏览器弹出后点 <strong>Allow access</strong>（用对稿件有编辑权限的账号）：</li>
+            </ol>
+            ${cmdRow("codex mcp login figma")}
+            <ol class="setup-sublist" start="3">
+              <li>重开 Codex 会话，回到对话发送「好了」。</li>
+            </ol>
+            <div class="setup-tip">提示：如同时开着 Figma 桌面端服务（127.0.0.1:3845），请先关掉它，否则改画布的工具可能不出现。</div>`;
+        }
+        if (client === "workbuddy") {
+          const win = /Win/i.test(navigator.platform || navigator.userAgent);
+          const ext = win ? ".cmd" : ".command";
+          const runKey = win ? "Ctrl+Alt+P" : "⌘⌥P";
+          const resKey = win ? "Shift+I" : "⇧I";
+          const pasteTip = win ? "在文件名框按 <strong>Ctrl+V</strong> 粘贴下方路径后回车" : "按 <strong>⌘⇧G</strong> 粘贴下方路径";
+          return `
+            <ol class="setup-sublist">
+              <li>双击工程根目录的 <strong>接通 WorkBuddy${ext}</strong>（每台电脑一次；更新工程后再跑一次；被系统拦下见下方提示）：自动登记连接器、打开插件目录，并把插件路径复制到剪贴板。</li>
+              <li>WorkBuddy 左下角 <strong>+ → Connectors → Manage connectors</strong> → 右上角 <strong>Custom connectors</strong>，在 <strong>figma-bridge</strong> 旁点「信任」，然后<strong>完全退出并重开 WorkBuddy</strong>。</li>
+              <li>装插件（每台电脑一次）：公司已发布组织版时，在 Figma 桌面端按 <strong>${resKey}</strong> 打开 Resources → Plugins，搜「33号画布桥」直接运行；还没发布时，用 <strong>Plugins → Development → Import plugin from manifest…</strong>，${pasteTip}。</li>
+            </ol>
+            ${cmdRow("tools/figma-bridge/plugin/manifest.json", "复制路径")}
+            <ol class="setup-sublist" start="4">
+              <li>打开要改的文件，按 <strong>${runKey}</strong> 运行「33号画布桥（无白名单agent改稿用）」。列表里的「Figma Local Bridge（本地设计桥）」是旧版，别选。以后再打开这个文件，点空白画布，在右侧属性栏点<strong>「重新连接画布桥」</strong>即可。</li>
+              <li>回到左侧对话发送「好了」。</li>
+            </ol>
+            <div class="setup-tip">WorkBuddy 专有须知：Figma 顶部「Running 33号画布桥… Cancel」提示条会一直在，属正常，不要点 Cancel；必须用 Figma 桌面端；读取 Figma 评论只能在 Cursor / Codex 里做。遇到问题把报错里的「速查 WB-xx」编号发给助手，或双击 tools/figma-bridge/自检${ext}。第一次双击被系统拦下：${win ? "点「更多信息 → 仍要运行」" : "在文件上右键 → 打开 → 打开"}。完整说明见 .cursor/skills/figma-bridge-connect/WorkBuddy须知与速查.md。</div>`;
+        }
+        return `
+          <ol class="setup-sublist">
+            <li>在左侧 Cursor 对话框发送下方指令，并在弹窗里点确认安装官方插件：</li>
+          </ol>
+          ${cmdRow("/add-plugin figma")}
+          <ol class="setup-sublist" start="2">
+            <li>打开 <strong>Cursor Settings → Tools &amp; MCP</strong>，在 Figma 旁点 <strong>Connect</strong>，浏览器弹出后点 <strong>Allow access</strong>（用对稿件有编辑权限的账号）。</li>
+            <li>回到左侧对话发送「好了」。</li>
+          </ol>
+          <div class="setup-tip">提示：如同时开着 Figma 桌面端服务（127.0.0.1:3845），请先在 Tools &amp; MCP 里关掉它，否则无法修改画布。</div>`;
+      };
+
+      const switchView = (viewName) => {
+        document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+        const target = document.getElementById("view-" + viewName);
+        if (target) target.classList.add("active");
+
+        const navKey = viewName === "skill-detail" ? "skills" : (viewName === "memory-detail" ? "memory" : viewName);
+        document.querySelectorAll(".nav-item").forEach((n) => {
+          n.classList.toggle("active", n.dataset.view === navKey);
+        });
+      };
+
+      const renderAll = () => {
+        const proj = getActiveProject();
+        if (!proj) return;
+
+        document.title = `${proj.shortName} · 项目看板`;
+        document.getElementById("brandProject").textContent = proj.shortName;
+        document.getElementById("updatedAt").textContent = state.updatedAt || "—";
+        const v = state.versions || {};
+        document.getElementById("versionLine").textContent = v.version
+          ? `版本 ${v.version}${v.bridgeVersion ? ` · 画布桥 ${v.bridgeVersion}` : ""}`
+          : "";
+
+        const doneDocs = proj.docs.filter((d) => d.status !== "未生成").length;
+        document.getElementById("docCount").textContent = `${doneDocs}/${proj.docs.length}`;
+        document.getElementById("skillCount").textContent = String(state.skills.length);
+        document.getElementById("skillAccessHint").textContent = state.live ? "点开技能可编辑正文。" : "点开技能可预览全文。";
+        document.getElementById("memoryCount").textContent = String(proj.memories.length);
+
+        // 1. Overview
+        const previewOnboarding = new URLSearchParams(location.search).get("preview") === "onboarding";
+        const effectiveStatus = previewOnboarding ? "未开始" : (proj.status || "就绪");
+        const isReady = effectiveStatus === "就绪";
+        const browsing = !state.live && !state.hasSnapshot;
+        document.getElementById("welcomePanel").hidden = !browsing && effectiveStatus !== "未开始";
+        document.getElementById("browseSkills").textContent = `浏览全部 ${state.skills.length} 项技能 →`;
+        document.getElementById("secInfo").hidden = browsing;
+        document.querySelectorAll('.nav-item[data-view="tasks"], .nav-item[data-view="memory"]').forEach(item => { item.hidden = browsing; });
+
+        document.getElementById("ovTitle").textContent = isReady ? proj.shortName : "开始使用 · 33 号设计师助手";
+
+        // 首次导入 / 未接通 Figma 时的引导视图
+        const setupMount = document.getElementById("setupGuideMount");
+        const setupClient = resolveSetupClient(proj);
+        if (!isReady && !browsing) {
+          const step1Done = ["已建档", "已接通 Figma", "就绪"].includes(effectiveStatus);
+          const step2Done = ["已接通 Figma", "就绪"].includes(effectiveStatus);
+          const step3Done = effectiveStatus === "就绪";
+          const curStep = !step1Done ? 1 : (!step2Done ? 2 : 3);
+
+          setupMount.innerHTML = `
+            <div class="setup-banner">
+              <div class="setup-head">
+                <div>
+                  <div class="setup-title">三步完成初始化，接通 Figma 改画布</div>
+                  <div class="setup-sub">在左侧对话框跟着助手走，每完成一步这里会自动点亮；全部完成后切换为你的项目概览。</div>
+                </div>
+                <span class="badge badge-amber">${esc(effectiveStatus)}</span>
+              </div>
+              <div class="setup-steps">
+                <div class="setup-step ${step1Done ? "done" : (curStep === 1 ? "current" : "")}">
+                  <div class="setup-num">${step1Done ? "✓" : "1"}</div>
+                  <div class="setup-body">
+                    <div class="setup-step-title">
+                      <span>在左侧对话里完成建档</span>
+                      ${step1Done ? '<span class="badge badge-green">已完成</span>' : (curStep === 1 ? '<span class="badge badge-amber">进行中</span>' : "")}
+                    </div>
+                    <div class="setup-step-desc">选择你的岗位与当前项目阶段，顺手贴一个 Figma 项目或文件链接（还没准备好的话可以先跳过，接通后再发）。</div>
+                  </div>
+                </div>
+
+                <div class="setup-step ${step2Done ? "done" : (curStep === 2 ? "current" : "")}">
+                  <div class="setup-num">${step2Done ? "✓" : "2"}</div>
+                  <div class="setup-body">
+                    <div class="setup-step-title">
+                      <span>${setupClient === "workbuddy" ? "接通 Figma 本地画布桥" : "接通 Figma 官方远程 MCP"}</span>
+                      ${step2Done ? '<span class="badge badge-green">已接通</span>' : (curStep === 2 ? '<span class="badge badge-amber">当前步骤</span>' : "")}
+                    </div>
+                    <div class="client-tabs" role="tablist" aria-label="选择你用的客户端">
+                      ${SETUP_CLIENTS.map((c) => `<button class="client-tab ${c.id === setupClient ? "active" : ""}" data-client="${c.id}" role="tab" aria-selected="${c.id === setupClient}">${c.label}</button>`).join("")}
+                    </div>
+                    <div class="client-note">${SETUP_CLIENTS.find((c) => c.id === setupClient).note}</div>
+                    ${renderSetupClientSteps(setupClient)}
+                  </div>
+                </div>
+
+                <div class="setup-step ${step3Done ? "done" : (curStep === 3 ? "current" : "")}">
+                  <div class="setup-num">${step3Done ? "✓" : "3"}</div>
+                  <div class="setup-body">
+                    <div class="setup-step-title">
+                      <span>发来项目或规范文件链接，识别资产库</span>
+                      ${curStep === 3 ? '<span class="badge badge-amber">当前步骤</span>' : ""}
+                    </div>
+                    <div class="setup-step-desc">在 Figma 里右键项目、文件夹或设计文件 → <strong>Copy link</strong>，发给左侧助手。助手会自动找出规范文件和已关联控件库并写入项目卡。</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+
+          setupMount.querySelectorAll("[data-copy]").forEach((btn) => {
+            btn.addEventListener("click", () => copyText(btn.dataset.copy));
+          });
+          setupMount.querySelectorAll(".client-tab").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.setupClient = btn.dataset.client;
+              try { localStorage.setItem("designer33.setupClient", state.setupClient); } catch (_) {}
+              renderAll();
+            });
+          });
+        } else {
+          setupMount.innerHTML = "";
+        }
+
+        // 未就绪且还没有链接/资产时，收起空的链接和资产区块，界面保持清爽
+        document.getElementById("secRecentLinks").style.display = (isReady || proj.recentLinks.length) ? "block" : "none";
+        document.getElementById("secAssets").style.display = (isReady || proj.assets.length) ? "block" : "none";
+
+        // 切换项目按钮：仅当本工程有超过 1 个项目时显示
+        const switcherWrap = document.getElementById("projectSwitcherWrap");
+        if (state.projects.length > 1) {
+          switcherWrap.style.display = "flex";
+          document.getElementById("projectDropdown").innerHTML = state.projects.map((p) => `
+            <div class="dropdown-item ${p.id === proj.id ? "active" : ""}" data-pid="${esc(p.id)}">
+              <span>${esc(p.shortName)}</span>
+              <span style="font-size:11px;color:var(--text-tertiary);">${esc(p.info.stage)}</span>
+            </div>
+          `).join("");
+        } else {
+          switcherWrap.style.display = "none";
+        }
+
+        const kvs = [
+          { label: "当前阶段", value: proj.info.stage },
+          { label: "你的岗位", value: proj.info.role },
+          { label: "目标平台", value: proj.info.platform },
+          { label: "语言", value: proj.info.language }
+        ];
+        document.getElementById("kvGrid").innerHTML = kvs.map((k) => `
+          <div class="kv-item">
+            <div class="kv-label">${esc(k.label)}</div>
+            <div class="kv-value">${esc(k.value)}</div>
+          </div>
+        `).join("");
+
+        document.getElementById("recentLinksList").innerHTML = proj.recentLinks.length
+          ? proj.recentLinks.map((l) => `
+              <a class="row-item" href="${esc(l.url)}" target="_blank" rel="noopener">
+                <div class="row-main">
+                  <div class="row-title">${esc(l.title)}</div>
+                  <div class="row-sub">${clean(l.subtitle)}</div>
+                </div>
+              </a>
+            `).join("")
+          : '<div class="row-item"><div class="row-sub">暂未记录 Figma 链接</div></div>';
+
+        document.getElementById("assetsList").innerHTML = proj.assets.length
+          ? proj.assets.map((a) => {
+              const tag = a.url ? "a" : "div";
+              const href = a.url ? ` href="${esc(a.url)}" target="_blank" rel="noopener"` : "";
+              return `
+                <${tag} class="row-item"${href}>
+                  <div class="row-main">
+                    <div class="row-title">${esc(a.title)}</div>
+                    <div class="row-sub">${clean(a.subtitle)}</div>
+                  </div>
+                </${tag}>
+              `;
+            }).join("")
+          : '<div class="row-item"><div class="row-sub">暂未关联资产库或规范文件</div></div>';
+
+        // 2. Tasks
+        const t = proj.currentTask;
+        document.getElementById("nextBox").innerHTML = `
+          <div>
+            <div class="next-label">推荐下一步</div>
+            <div class="next-title">${esc(t.nextAction.label)}</div>
+          </div>
+          <button class="btn btn-subtle" id="copyNextBtn">复制指令去对话</button>
+        `;
+        document.getElementById("copyNextBtn").addEventListener("click", () => copyText(t.nextAction.prompt));
+
+        document.getElementById("taskDetail").innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap;">
+            <div style="font-size:15px;font-weight:600;">${esc(t.title)}</div>
+            <span class="badge badge-amber">${esc(t.stage)}</span>
+          </div>
+          <div class="row-sub">范围：${esc(t.scope)}</div>
+          <div class="row-sub">产出：${esc(t.output)}</div>
+          <div class="row-sub">现状：${esc(t.statusNote)}</div>
+        `;
+
+        const reports = state.reports || [];
+        const repSec = document.getElementById("reportsSection");
+        if (repSec) {
+          repSec.style.display = reports.length ? "" : "none";
+          document.getElementById("reportsList").innerHTML = reports.map((r) => `
+            <a class="row-item" href="${esc(r.url)}" target="_blank" style="text-decoration:none;color:inherit;">
+              <div class="row-main">
+                <div class="row-title">${esc(r.title)}</div>
+                <div class="row-meta">${esc(r.name)} · 更新于 ${esc(r.updatedAt)}</div>
+              </div>
+              <span class="badge badge-accent">打开报告 ↗</span>
+            </a>
+          `).join("");
+        }
+
+        document.getElementById("docsList").innerHTML = proj.docs.map((d) => `
+          <div class="row-item">
+            <div class="row-main">
+              <div class="row-title">${esc(d.title)}</div>
+              <div class="row-sub">${esc(d.summary)}</div>
+              <div class="row-meta">${esc(d.file)} · 更新于 ${esc(d.updatedAt)}</div>
+            </div>
+            <span class="badge ${badgeClass(d.status)}">${esc(d.status)}</span>
+          </div>
+        `).join("");
+
+        document.getElementById("gapsList").innerHTML = t.openGaps.length
+          ? t.openGaps.map((g) => `
+              <div class="row-item">
+                <div class="row-main">
+                  <div class="row-title">
+                    <span class="badge badge-accent">待确认</span>
+                    <span>${esc(g.title)}</span>
+                  </div>
+                  ${g.detail ? `<div class="row-sub">${esc(g.detail)}</div>` : ""}
+                </div>
+              </div>
+            `).join("")
+          : '<div class="row-item"><div class="row-sub">当前没有待确认缺口</div></div>';
+
+        // 3. Skills list (single-column Claude style)
+        document.getElementById("skillList").innerHTML = state.skills.map((s) => `
+          <div class="skill-row" data-sid="${esc(s.id)}">
+            <div class="skill-row-main">
+              <div class="skill-row-title-line">
+                <button type="button" class="skill-row-title">${esc(s.name)}</button>
+                ${limitBadges(s)}
+              </div>
+              <div class="skill-row-desc">${esc(s.description)}</div>
+            </div>
+            <button class="btn copy-skill-btn" data-prompt="${esc(s.triggerPrompt)}">复制调用话术</button>
+          </div>
+        `).join("");
+
+        renderSkillFilters();
+        document.querySelectorAll(".skill-row").forEach((row) => {
+          row.addEventListener("click", (e) => {
+            if (e.target.closest(".copy-skill-btn, .limit-help")) return;
+            openSkillDetail(row.dataset.sid);
+          });
+        });
+
+        document.querySelectorAll(".copy-skill-btn").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            copyText(btn.dataset.prompt);
+          });
+        });
+
+        // 5. Memory List + Encourager Switch
+        const encToggle = document.getElementById("encouragerToggle");
+        const encBadge = document.getElementById("encouragerBadge");
+        encToggle.checked = Boolean(state.prefs.encouragerMode);
+        encToggle.disabled = !state.live;
+        encBadge.style.display = state.prefs.encouragerMode ? "inline-flex" : "none";
+
+        const addBtn = document.getElementById("addMemoryBtn");
+        if (addBtn) addBtn.style.display = state.live ? "inline-flex" : "none";
+
+        renderMemoryList();
+
+        document.getElementById("conventionsList").innerHTML = proj.conventions.length
+          ? proj.conventions.map((c) => `<li>${esc(c)}</li>`).join("")
+          : '<li style="color:var(--text-tertiary);">暂无已确认的项目约定</li>';
+
+        document.getElementById("memoryTimeline").innerHTML = proj.memories.map((m) => `
+          <div class="timeline-row">
+            <div class="timeline-date">${esc(m.date)}</div>
+            <div class="timeline-target">${esc(m.target)}</div>
+            <div>${esc(m.change)}</div>
+          </div>
+        `).join("");
+      };
+
+      const skillList = document.getElementById("skillList");
+      const revealLimit = (e) => {
+        const help = e.target.closest(".limit-help");
+        if (help) help.classList.remove("dismissed");
+      };
+      skillList.addEventListener("pointerover", revealLimit);
+      skillList.addEventListener("focusin", revealLimit);
+      skillList.addEventListener("click", (e) => {
+        const trigger = e.target.closest(".limit-trigger");
+        if (trigger) {
+          revealLimit(e);
+          trigger.focus();
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          skillList.querySelectorAll(".limit-help:is(:hover, :focus-within)").forEach((help) => help.classList.add("dismissed"));
+        }
+      });
+
+      const openSkillDetail = (skillId) => {
+        const skill = state.skills.find((s) => s.id === skillId);
+        if (!skill) return;
+        state.activeSkillId = skillId;
+        document.getElementById("skillDetailTitle").textContent = skill.name;
+        document.getElementById("skillDetailPath").textContent = skill.path;
+        document.getElementById("skillFolderBtn").hidden = !state.live;
+        document.getElementById("skillHistoryBtn").style.display = skill.hasHistory ? "inline-flex" : "none";
+        document.getElementById("skillLimitNote").innerHTML = (skill.clientLimits || [])
+          .map((l) => `<div class="${limitBadgeClass(l.level)}"><strong>${esc(l.label)}</strong>：${esc(l.detail)}</div>`)
+          .join("");
+
+        const ta = document.getElementById("skillTextarea");
+        ta.value = skill.content || "";
+        ta.readOnly = !state.live;
+
+        const statusEl = document.getElementById("skillSaveStatus");
+        statusEl.className = "skill-save-status";
+        statusEl.textContent = state.live
+          ? "点击正文可直接编辑 · 修改自动生效"
+          : "本版技能全文 · 只读";
+        document.getElementById("skillEditHelp").hidden = state.live;
+
+        switchView("skill-detail");
+      };
+
+      const saveActiveSkill = async () => {
+        if (!state.live || !state.activeSkillId) return;
+        const skill = state.skills.find((s) => s.id === state.activeSkillId);
+        const ta = document.getElementById("skillTextarea");
+        if (!skill || ta.value === skill.content) return;
+
+        const statusEl = document.getElementById("skillSaveStatus");
+        statusEl.className = "skill-save-status saving";
+        statusEl.textContent = "保存中…";
+
+        try {
+          const res = await fetch(`/api/skills/${encodeURIComponent(skill.id)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ content: ta.value })
+          });
+          const data = await res.json();
+          if (data.ok) {
+            skill.content = ta.value;
+            skill.hasHistory = data.hasHistory;
+            state.updatedAt = data.savedAt;
+            document.getElementById("updatedAt").textContent = data.savedAt;
+            document.getElementById("skillHistoryBtn").style.display = data.hasHistory ? "inline-flex" : "none";
+            statusEl.className = "skill-save-status saved";
+            statusEl.textContent = `已保存并生效（${data.savedAt}）`;
+          }
+        } catch (err) {
+          statusEl.className = "skill-save-status";
+          statusEl.textContent = "保存失败，请检查本地看板服务是否在运行";
+        }
+      };
+
+      // Textarea auto-save (debounced + blur + Cmd/Ctrl+S)
+      const textarea = document.getElementById("skillTextarea");
+      textarea.addEventListener("input", () => {
+        if (!state.live) return;
+        const statusEl = document.getElementById("skillSaveStatus");
+        statusEl.className = "skill-save-status saving";
+        statusEl.textContent = "有未保存修改…";
+        clearTimeout(state.saveTimer);
+        state.saveTimer = setTimeout(saveActiveSkill, 700);
+      });
+      textarea.addEventListener("blur", () => {
+        clearTimeout(state.saveTimer);
+        saveActiveSkill();
+      });
+      textarea.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+          e.preventDefault();
+          clearTimeout(state.saveTimer);
+          saveActiveSkill();
+        }
+      });
+
+      document.getElementById("skillBackBtn").addEventListener("click", () => {
+        clearTimeout(state.saveTimer);
+        saveActiveSkill();
+        switchView("skills");
+      });
+
+      document.getElementById("skillFolderBtn").addEventListener("click", async () => {
+        if (!state.live || !state.activeSkillId) return;
+        try {
+          const res = await fetch(`/api/skills/${encodeURIComponent(state.activeSkillId)}/reveal`, {
+            method: "POST", headers: { "X-Dashboard-Action": "reveal" }
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) showToast(data.error || "未能打开系统文件夹");
+        } catch (_) {
+          showToast("未能打开文件夹，请检查本地看板服务");
+        }
+      });
+
+      document.getElementById("skillCopyBtn").addEventListener("click", () => {
+        const skill = state.skills.find((s) => s.id === state.activeSkillId);
+        if (skill) copyText(skill.triggerPrompt);
+      });
+
+      // History Modal
+      const openHistoryModal = async () => {
+        if (!state.live || !state.activeSkillId) return;
+        const skill = state.skills.find((s) => s.id === state.activeSkillId);
+        if (!skill) return;
+
+        const res = await fetch(`/api/skills/${encodeURIComponent(skill.id)}/history`);
+        const data = await res.json();
+        state.historyVersions = data.versions || [];
+        if (!state.historyVersions.length) return;
+
+        document.getElementById("historyModalTitle").textContent = `${skill.name} · 历史版本`;
+        state.selectedVersionKey = state.historyVersions[0].key;
+        renderHistoryModal();
+        document.getElementById("historyModal").classList.add("open");
+      };
+
+      const renderHistoryModal = () => {
+        const listEl = document.getElementById("versionList");
+        listEl.innerHTML = state.historyVersions.map((v) => `
+          <div class="version-item ${v.key === state.selectedVersionKey ? "active" : ""}" data-vkey="${esc(v.key)}">
+            <div style="font-size:13px;font-weight:500;color:var(--text-primary);">${esc(v.label)}</div>
+            <div style="font-size:11px;color:var(--text-tertiary);margin-top:2px;">${esc(v.savedAt)}</div>
+          </div>
+        `).join("");
+
+        listEl.querySelectorAll(".version-item").forEach((el) => {
+          el.addEventListener("click", () => {
+            state.selectedVersionKey = el.dataset.vkey;
+            renderHistoryModal();
+          });
+        });
+
+        const activeV = state.historyVersions.find((v) => v.key === state.selectedVersionKey);
+        if (activeV) {
+          document.getElementById("versionPreviewMeta").textContent = `${activeV.label} · ${activeV.savedAt}`;
+          document.getElementById("versionPreviewCode").textContent = activeV.content;
+          document.getElementById("restoreVersionBtn").style.display = activeV.isCurrent ? "none" : "inline-flex";
+        }
+      };
+
+      document.getElementById("skillHistoryBtn").addEventListener("click", openHistoryModal);
+      document.getElementById("closeHistoryBtn").addEventListener("click", () => {
+        document.getElementById("historyModal").classList.remove("open");
+      });
+      document.getElementById("historyModal").addEventListener("click", (e) => {
+        if (e.target.id === "historyModal") document.getElementById("historyModal").classList.remove("open");
+      });
+
+      document.getElementById("restoreVersionBtn").addEventListener("click", async () => {
+        if (!state.live || !state.activeSkillId || !state.selectedVersionKey) return;
+        const res = await fetch(`/api/skills/${encodeURIComponent(state.activeSkillId)}/restore`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ key: state.selectedVersionKey })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          const skill = state.skills.find((s) => s.id === state.activeSkillId);
+          if (skill) {
+            skill.content = data.content;
+            skill.hasHistory = data.hasHistory;
+          }
+          document.getElementById("skillTextarea").value = data.content;
+          document.getElementById("historyModal").classList.remove("open");
+          showToast("已恢复该版本并立刻生效");
+        }
+      });
+
+      // Project Switcher Dropdown
+      document.getElementById("switchProjectBtn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        document.getElementById("projectDropdown").classList.toggle("open");
+      });
+      document.addEventListener("click", () => {
+        document.getElementById("projectDropdown").classList.remove("open");
+      });
+      document.getElementById("projectDropdown").addEventListener("click", async (e) => {
+        const item = e.target.closest(".dropdown-item");
+        if (!item) return;
+        const pid = item.dataset.pid;
+        state.activeProjectId = pid;
+        if (state.live) {
+          await fetch("/api/projects/switch", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: pid })
+          });
+        }
+        renderAll();
+        showToast("已切换项目");
+      });
+
+      // Encourager Mode Toggle
+      document.getElementById("encouragerToggle").addEventListener("change", async (e) => {
+        if (!state.live) return;
+        const enabled = e.target.checked;
+        state.prefs.encouragerMode = enabled;
+        document.getElementById("encouragerBadge").style.display = enabled ? "inline-flex" : "none";
+        try {
+          const res = await fetch("/api/prefs", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ encouragerMode: enabled })
+          });
+          const data = await res.json();
+          if (data.ok) {
+            state.updatedAt = data.updatedAt;
+            document.getElementById("updatedAt").textContent = data.updatedAt;
+            showToast(enabled ? "已开启设计师鼓励员模式，下轮对话起生效" : "已关闭设计师鼓励员模式");
+          }
+        } catch (_) {
+          showToast("开关保存失败，请检查本地看板服务");
+        }
+      });
+
+      // Memory List & Level-2 Detail (Claude Memory style)
+      const renderMemoryList = () => {
+        const listEl = document.getElementById("memoryCardList");
+        if (!listEl) return;
+        const filtered = state.memories.filter((m) => state.memoryFilter === "all" || m.type === state.memoryFilter);
+        if (!filtered.length) {
+          listEl.innerHTML = '<div style="padding:18px;font-size:13px;color:var(--text-tertiary);">当前分类下暂无记忆，可点右上角「+ 新增记忆」或由助手在合作中自动沉淀。</div>';
+          return;
+        }
+        listEl.innerHTML = filtered.map((m) => `
+          <div class="mem-row" data-mid="${esc(m.id)}">
+            <div class="mem-row-main">
+              <div class="mem-row-top">
+                <span class="mem-row-title">${esc(m.title)}</span>
+                <span class="badge badge-gray">${esc(m.typeLabel || m.type)}</span>
+              </div>
+              <div class="mem-row-summary">${esc(m.summary || "点击查看详情")}</div>
+            </div>
+            <div class="mem-row-right">
+              <span>${esc(m.updated)}</span>
+              <span>›</span>
+            </div>
+          </div>
+        `).join("");
+        listEl.querySelectorAll(".mem-row").forEach((row) => {
+          row.addEventListener("click", () => openMemoryDetail(row.dataset.mid));
+        });
+      };
+
+      const openMemoryDetail = (mid) => {
+        const item = state.memories.find((m) => m.id === mid);
+        if (!item) return;
+        state.activeMemoryId = mid;
+        document.getElementById("memTitleInput").value = item.title || "";
+        document.getElementById("memTitleInput").readOnly = !state.live;
+        document.getElementById("memUpdatedVal").textContent = item.updated || "—";
+        document.getElementById("memTypeSelect").value = item.type || "preferences";
+        document.getElementById("memTypeSelect").disabled = !state.live;
+        document.getElementById("memSummaryInput").value = item.summary || "";
+        document.getElementById("memSummaryInput").readOnly = !state.live;
+        document.getElementById("memBodyTextarea").value = item.body || "";
+        document.getElementById("memBodyTextarea").readOnly = !state.live;
+        document.getElementById("memDeleteBtn").style.display = state.live ? "inline-flex" : "none";
+        const statusEl = document.getElementById("memSaveStatus");
+        statusEl.className = "skill-save-status";
+        statusEl.textContent = state.live ? "点击任意字段即可编辑，自动保存" : "离线只读预览";
+        switchView("memory-detail");
+      };
+
+      const saveActiveMemory = async () => {
+        if (!state.live || !state.activeMemoryId) return;
+        const mid = state.activeMemoryId;
+        const payload = {
+          title: document.getElementById("memTitleInput").value,
+          type: document.getElementById("memTypeSelect").value,
+          summary: document.getElementById("memSummaryInput").value,
+          body: document.getElementById("memBodyTextarea").value
+        };
+        const statusEl = document.getElementById("memSaveStatus");
+        statusEl.className = "skill-save-status saving";
+        statusEl.textContent = "保存中…";
+        try {
+          const res = await fetch(`/api/memories/${encodeURIComponent(mid)}/update`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (data.ok) {
+            state.memories = data.memories || state.memories;
+            if (data.memory) document.getElementById("memUpdatedVal").textContent = data.memory.updated;
+            state.updatedAt = data.updatedAt;
+            document.getElementById("updatedAt").textContent = data.updatedAt;
+            statusEl.className = "skill-save-status saved";
+            statusEl.textContent = `已保存（${data.updatedAt}）`;
+            renderMemoryList();
+          }
+        } catch (_) {
+          statusEl.className = "skill-save-status";
+          statusEl.textContent = "保存失败";
+        }
+      };
+
+      const queueMemSave = () => {
+        if (!state.live || !state.activeMemoryId) return;
+        const statusEl = document.getElementById("memSaveStatus");
+        statusEl.className = "skill-save-status saving";
+        statusEl.textContent = "有未保存修改…";
+        clearTimeout(state.memSaveTimer);
+        state.memSaveTimer = setTimeout(saveActiveMemory, 650);
+      };
+
+      ["memTitleInput", "memSummaryInput", "memBodyTextarea"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", queueMemSave);
+      });
+      document.getElementById("memTypeSelect").addEventListener("change", saveActiveMemory);
+
+      document.getElementById("memBackBtn").addEventListener("click", () => {
+        clearTimeout(state.memSaveTimer);
+        saveActiveMemory();
+        state.activeMemoryId = null;
+        switchView("memory");
+      });
+
+      document.getElementById("memDeleteBtn").addEventListener("click", async () => {
+        if (!state.live || !state.activeMemoryId) return;
+        const mid = state.activeMemoryId;
+        try {
+          const res = await fetch(`/api/memories/${encodeURIComponent(mid)}/delete`, { method: "POST" });
+          const data = await res.json();
+          if (data.ok) {
+            state.memories = data.memories || [];
+            state.activeMemoryId = null;
+            renderMemoryList();
+            switchView("memory");
+            showToast("已删除该条记忆");
+          }
+        } catch (_) {
+          showToast("删除失败");
+        }
+      });
+
+      document.getElementById("addMemoryBtn").addEventListener("click", async () => {
+        if (!state.live) return;
+        const mtype = state.memoryFilter === "all" ? "preferences" : state.memoryFilter;
+        try {
+          const res = await fetch("/api/memories/create", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title: "新记忆", type: mtype, summary: "", body: "- **规则**：\n- **原因**：\n- **触发场景**：" })
+          });
+          const data = await res.json();
+          if (data.ok && data.memory) {
+            state.memories = data.memories || [];
+            renderMemoryList();
+            openMemoryDetail(data.memory.id);
+            document.getElementById("memTitleInput").select();
+          }
+        } catch (_) {
+          showToast("新增记忆失败");
+        }
+      });
+
+      document.getElementById("memoryFilters").addEventListener("click", (e) => {
+        const btn = e.target.closest(".mem-filter-btn");
+        if (!btn) return;
+        state.memoryFilter = btn.dataset.mtype;
+        document.querySelectorAll(".mem-filter-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        renderMemoryList();
+      });
+
+      // Sidebar Nav
+      document.getElementById("navList").addEventListener("click", (e) => {
+        const item = e.target.closest(".nav-item");
+        if (!item) return;
+        switchView(item.dataset.view);
+      });
+
+      // 单文件附件不请求项目文件或 API；正常看板服务才启用实时读写。
+      const loadFallback = (snapshot) => {
+        const bundled = JSON.parse(document.getElementById("package-preview").textContent);
+        const d = snapshot || {
+          meta: {}, project: {status: "未开始", info: {}, user: {}, links: [], libraries: [], conventions: []},
+          currentTask: {nextAction: {}, openGaps: []}, docs: [], memories: []
+        };
+        state.live = false;
+        state.hasSnapshot = Boolean(snapshot);
+        state.versions = bundled.versions;
+        document.getElementById("snapshotHelp").hidden = Boolean(snapshot) || location.protocol !== "file:";
+        state.updatedAt = d.meta.updatedAt;
+        state.activeProjectId = "default";
+        state.projects = [{
+          id: "default",
+          shortName: (d.project.info.name || "设计助手").split(/[-·\s]/)[0] || "设计助手",
+          fullName: d.project.info.name || "未命名项目",
+          status: d.project.status || "未开始",
+          info: { stage: d.project.info.stage, role: d.project.user.role, platform: d.project.info.platform, language: d.project.user.language },
+          recentLinks: d.project.links.map((l) => ({ title: l.label, subtitle: l.note, url: l.url })),
+          assets: [
+            ...d.project.libraries.map((lib) => ({ title: `${lib.name}·资产`, subtitle: lib.summary, url: "" })),
+            ...d.project.links.slice(0, 2).map((l) => ({ title: l.label, subtitle: l.note, url: l.url }))
+          ],
+          currentTask: d.currentTask,
+          docs: d.docs,
+          conventions: d.project.conventions,
+          memories: d.memories
+        }];
+        state.skills = bundled.skills;
+        renderAll();
+      };
+
+      document.getElementById("browseSkills").addEventListener("click", () => switchView("skills"));
+      document.getElementById("showSnapshot").addEventListener("click", () => {
+        if (location.protocol !== "file:" || state.live) return;
+        const source = document.createElement("script");
+        source.src = "project/_dashboard-data.js";
+        source.onload = () => loadFallback(window.DASHBOARD_DATA);
+        source.onerror = () => showToast("单个附件不含项目记录，请从完整项目文件夹打开看板");
+        document.head.appendChild(source);
+      });
+
+      const init = async () => {
+        if (document.documentElement.dataset.boardMode === "live" && location.protocol.startsWith("http")) {
+          try {
+            const res = await fetch("/api/state");
+            if (res.ok) {
+              const data = await res.json();
+              state.live = true;
+              state.updatedAt = data.updatedAt;
+              state.activeProjectId = data.activeProjectId;
+              state.projects = data.projects;
+              state.skills = data.skills;
+              state.reports = data.reports || [];
+              if (data.memories) state.memories = data.memories;
+              if (data.prefs) state.prefs = data.prefs;
+              if (data.versions) state.versions = data.versions;
+              renderAll();
+              return;
+            }
+          } catch (_) {}
+        }
+        loadFallback();
+      };
+
+      if (location.hash === "#skills") switchView("skills");
+      init();
+    })();
+  </script>
+</body>
+</html>

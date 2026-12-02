@@ -1,0 +1,29 @@
+{
+  "name": "33号画布桥（无白名单agent改稿用）",
+  "id": "designer33-canvas-bridge",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": [
+    "figma"
+  ],
+  "documentAccess": "dynamic-page",
+  "permissions": [
+    "teamlibrary"
+  ],
+  "networkAccess": {
+    "allowedDomains": [
+      "http://localhost:9741"
+    ],
+    "devAllowedDomains": [
+      "http://localhost:9741"
+    ],
+    "reasoning": "只连接设计师本机 9741 端口上的「33号画布桥」中继（由 WorkBuddy 连接器在本机启动），用于接收改稿命令并回传结果；不访问任何外部网络。"
+  },
+  "enablePrivatePluginApi": true,
+  "relaunchButtons": [
+    {
+      "command": "reconnect",
+      "name": "重新连接画布桥"
+    }
+  ]
+}

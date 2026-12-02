@@ -1,0 +1,34 @@
+{
+  "name": "figma-local-bridge",
+  "version": "0.3.0-33.2",
+  "description": "33 号设计师助手 · 画布桥：基于 figma-local-bridge 0.3.0（MIT），新增 use_figma 脚本执行、仅本机监听与拒绝浏览器来源连接",
+  "license": "MIT",
+  "author": "TheoWang",
+  "keywords": [
+    "figma",
+    "figma-plugin",
+    "ai-agent",
+    "design-to-code",
+    "automation",
+    "websocket",
+    "bridge"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TheoWang/figma-local-bridge.git"
+  },
+  "homepage": "https://github.com/TheoWang/figma-local-bridge#readme",
+  "bugs": {
+    "url": "https://github.com/TheoWang/figma-local-bridge/issues"
+  },
+  "main": "src/client.js",
+  "bin": {
+    "figma-bridge": "bin/cli.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
